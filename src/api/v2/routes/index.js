@@ -9,6 +9,7 @@ import brokerRoutes from '../../v1/routes/broker.routes.js';
 import marketRoutes from '../../v1/routes/market.routes.js';
 import docsRoutes from '../../v1/routes/docs.routes.js';
 import scannerRoutes from './scanner.routes.js';
+import { crudRoutes } from './crud.routes.js';
 
 const routerAPIv2 = (app) => {
   const router = Router();
@@ -31,6 +32,9 @@ const routerAPIv2 = (app) => {
   // Nuevas capacidades exclusivas de versión 2: Scanner y TradingView
   router.use('/market/scanner', scannerRoutes);
   router.use('/scanner', scannerRoutes);
+
+  // Microservicio CRUD único con bitácora de procesos (?entity=&ProcessType=&DBServer=)
+  router.use('/crud', crudRoutes());
 
   // Endpoint de Salud y Telemetría v2
   router.get('/health', (req, res) => {
@@ -64,6 +68,7 @@ const routerAPIv2 = (app) => {
         tradingViewConfig: '/api/v2/market/scanner/tradingview/:symbol',
         blackScholes: '/api/v2/quant/black-scholes',
         autoCollar: '/api/v2/hedging/auto-collar',
+        crud: '/api/v2/crud?entity=subyacentes|coberturas|patas|bitacora&ProcessType=GetAll|GetOne|AddOne|AddMany|UpdateOne|DeleteOne|DeleteMany',
         health: '/api/v2/health',
       },
     });

@@ -28,6 +28,21 @@ context: |
   - Iconografía: uso exclusivo de iconos vectoriales SVG de Lucide React (lucide-react); terminantemente prohibidos caracteres emoji.
   - Preservar paleta institucional: verde bosque corporativo (--ui-green), fondos limpios (--ui-bg, --ui-panel) y tipografía de alto contraste.
   - Operaciones bursátiles en vivo: soporte para 3 modalidades reales (Auto-Collar, Protective Put y Compra/Venta de Acciones) enviando executeOrders: true.
+  Páginas/vistas de la PWA (hash routing): #/dashboard (screener por cores, gráfica y terminal de órdenes),
+  #/portafolio (cuenta y posiciones del broker + coberturas guardadas) y #/gestion (TabPages: Screener 3 modos,
+  Subyacentes, Coberturas con modal de patas y Bitácora de procesos).
+  Componentes seleccionados y su porqué (T4-Act3, inciso A):
+  - TabPages (role=tablist) para separar procesos sin cambiar de página, como las pestañas Trade/Analyze/Monitor de thinkorswim.
+  - Tablas con acciones por fila (editar/eliminar) y selección múltiple para bajas en lote, como la vista Positions de IBKR.
+  - Formularios modales con validación previa al envío para altas y ediciones; confirmación propia (sin window.confirm).
+  - Selector segmentado de 3 modos (Libre / Por estrategia / Por empresa) en una sola página, como el Strategy Builder de OptionStrat.
+  - Badges de nivel ALTA/MEDIA/BAJA y columnas de pérdida máxima, ganancia máxima y breakeven en cada recomendación.
+  - Notificaciones tipo toast: éxito se oculta sola; los errores permanecen hasta cerrarlos y nunca se muestran en el header.
+  - Estado de la vista Gestión con Context + useReducer (acciones tipadas) y hook useGestion(); AbortController para cancelar consultas.
+  Aplicaciones de referencia del mismo contexto (comparadas en el design.md del change pwa-crud-bitacora-y-tres-modos):
+  thinkorswim (Charles Schwab), IBKR Desktop/TWS (Interactive Brokers), Webull, Robinhood y OptionStrat.
+  Backend: microservicio CRUD único /api/v2/crud?entity=&ProcessType=&DBServer=&LoggedUser= con bitácora de procesos
+  (BITACORA/DATA/AddMSG/OK/FAIL) persistida en MongoDB (bitacora_procesos) o Supabase (tbl_bitacora_procesos).
 
 rules:
   proposal:

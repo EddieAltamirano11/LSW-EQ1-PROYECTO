@@ -3,11 +3,13 @@ import { LogOut } from 'lucide-react';
 import LoginView from './components/LoginView';
 import Dashboard from './components/Dashboard';
 import VistaPortafolio from './components/VistaPortafolio';
+import VistaGestion from './components/VistaGestion';
 import { AVISO_SESION_VENCIDA, esRechazoDeSesion, tokenVencido, vencimientoDelToken } from './services/sesion';
 
 const pestanas = [
   { id: 'dashboard', etiqueta: 'Dashboard' },
   { id: 'portafolio', etiqueta: 'Portafolio' },
+  { id: 'gestion', etiqueta: 'Gestión' },
 ];
 
 // Datos para volver a iniciar sesión con el mismo usuario, base, broker y servidor.
@@ -36,11 +38,12 @@ export default function App() {
   const sessionIdentity = useRef(Symbol());
   const currentIdentity = sessionIdentity.current;
 
-  // Enrutamiento de vistas por Hash URL (#/dashboard y #/portafolio)
+  // Enrutamiento de vistas por Hash URL (#/dashboard, #/portafolio y #/gestion)
   const getRutaInicial = () => {
     if (typeof window === 'undefined') return 'dashboard';
     const hash = (window.location.hash || '').toLowerCase();
     if (hash.includes('portafolio')) return 'portafolio';
+    if (hash.includes('gestion')) return 'gestion';
     return 'dashboard';
   };
 
@@ -223,6 +226,17 @@ export default function App() {
                 urlBaseApi={urlBaseApi}
                 onSessionChange={handleSessionChange}
               />
+            </div>
+          )}
+          {pestanaActiva === 'gestion' && (
+            <div
+              role="tabpanel"
+              id="vista-gestion"
+              aria-labelledby="pestana-gestion"
+              tabIndex={0}
+              className="flex-1 min-h-0 overflow-y-auto bg-[var(--ui-bg)]"
+            >
+              <VistaGestion sesion={session} urlBaseApi={urlBaseApi} />
             </div>
           )}
         </>
