@@ -225,89 +225,75 @@ def numero_observado(valor):
     return numero if numero == numero and numero > 0 else None
 
 
-def leer_puntas(ib, contrato, espera_segundos=4.0):
-    """Pide bid/ask a TWS (tipo 4: diferido o congelado si no hay suscripción) y espera a que lleguen."""
-    vacio = {'bid': None, 'ask': None, 'bidSize': None, 'askSize': None, 'timestamp': None, 'marketDataType': None}
+def leer_puntas(ib, contrato):
+    """Una suscripción en vivo y, si falta el ask, un intento diferido/congelado."""
+    diagnosticos = []
+    puntas = dict(bid=None, ask=None, bidSize=None, askSize=None, timestamp=None, marketDataType=None)
+
+    def registrar_error(req_id, codigo, mensaje, contrato_error=None):
+        if contrato_error and contrato_error.conId == contrato.conId:
+            diagnosticos.append(f"TWS {codigo}: {mensaje}")
+
+    ib.errorEvent.connect(registrar_error)
     try:
-        ib.reqMarketDataType(4)
-        ticker = ib.reqMktData(contrato, '', snapshot=False)
-        pasos = int(espera_segundos / 0.2)
-        for _ in range(pasos):
-            ib.sleep(0.2)
-            if numero_observado(ticker.bid) and numero_observado(ticker.ask):
-                break
-        puntas = {
-            'bid': numero_observado(ticker.bid),
-            'ask': numero_observado(ticker.ask),
-            'bidSize': numero_observado(ticker.bidSize),
-            'askSize': numero_observado(ticker.askSize),
-            'timestamp': ticker.time.isoformat() if getattr(ticker, 'time', None) else None,
-            'marketDataType': getattr(ticker, 'marketDataType', None),
-        }
-        ib.cancelMktData(contrato)
-        return puntas
-    except Exception:
-        return vacio
+        for tipo in (1, 4):
+            ticker = None
+            try:
+                ib.reqMarketDataType(tipo)
+                ticker = ib.reqMktData(contrato, '', snapshot=False)
+                for _ in range(20):
+                    ib.sleep(0.2)
+                    if numero_observado(ticker.ask) and numero_observado(ticker.bid):
+                        break
+                puntas.update(bid=numero_observado(ticker.bid), ask=numero_observado(ticker.ask),
+                              bidSize=numero_observado(ticker.bidSize), askSize=numero_observado(ticker.askSize),
+                              timestamp=ticker.time.isoformat() if ticker.time else None,
+                              marketDataType=ticker.marketDataType)
+                if puntas['ask']:
+                    break
+            except Exception as error:
+                diagnosticos.append(str(error))
+            finally:
+                if ticker is not None:
+                    ib.cancelMktData(contrato)
+    finally:
+        ib.errorEvent.disconnect(registrar_error)
+    if not puntas['ask']:
+        puntas['quoteDiagnostic'] = '; '.join(dict.fromkeys(diagnosticos)) or 'TWS no entregó ask en las consultas en vivo y diferida/congelada.'
+    return puntas
 
 
 def cmd_quote(args):
     symbol = args.symbol.upper()
     ib = get_ib_connection()
-    if ib and ib.isConnected():
+    if not ib or not ib.isConnected():
+        print(json.dumps({'success': False, 'error': f'TWS sin conexión al cotizar {symbol}'}))
+        return
+    try:
+        stock = Stock(symbol, 'SMART', 'USD')
+        if not ib.qualifyContracts(stock):
+            raise ValueError(f'TWS no reconoció el contrato de {symbol}')
+        puntas = leer_puntas(ib, stock)
         try:
-            stock = Stock(symbol, 'SMART', 'USD')
-            ib.qualifyContracts(stock)
-            
-            # Obtiene barras diarias para determinar precio de cierre / spot
-            bars = ib.reqHistoricalData(
-                stock, endDateTime='', durationStr='2 D',
-                barSizeSetting='1 day', whatToShow='TRADES', useRTH=True
-            )
-            price = None
-            high = None
-            low = None
-            open_p = None
-            if bars:
-                last_bar = bars[-1]
-                price = float(last_bar.close)
-                high = float(last_bar.high)
-                low = float(last_bar.low)
-                open_p = float(last_bar.open)
-
-            if price and price > 0:
-                # Bid y ask observados en TWS. Con reqMarketDataType(4) la cuenta paper recibe datos diferidos
-                # o congelados si no tiene suscripción en tiempo real. Si TWS no los informa, quedan en None.
-                puntas = leer_puntas(ib, stock)
-                ib.disconnect()
-                print(json.dumps({
-                    'success': True,
-                    'symbol': symbol,
-                    'companyName': None,
-                    'price': price,
-                    'bid': puntas['bid'],
-                    'ask': puntas['ask'],
-                    'bidSize': puntas['bidSize'],
-                    'askSize': puntas['askSize'],
-                    'timestamp': puntas['timestamp'],
-                    'marketDataType': puntas['marketDataType'],
-                    'high': high,
-                    'low': low,
-                    'open': open_p,
-                    'close': price,
-                    'peRatio': None,
-                    'mode': 'LIVE_TWS_HISTORICAL_FEED'
-                }))
-                return
-            ib.disconnect()
+            bars = ib.reqHistoricalData(stock, endDateTime='', durationStr='2 D', barSizeSetting='1 day',
+                                        whatToShow='TRADES', useRTH=True, timeout=5)
         except Exception:
-            if ib.isConnected():
-                ib.disconnect()
-
-    print(json.dumps({
-        'success': False,
-        'symbol': symbol,
-        'error': f'No se pudo obtener cotización de {symbol} desde Interactive Brokers TWS'
-    }))
+            if not puntas['ask']:
+                raise
+            bars = []
+        barra = bars[-1] if bars else None
+        cierre = numero_observado(barra.close) if barra else None
+        if not cierre and not puntas['ask']:
+            raise ValueError(puntas.get('quoteDiagnostic') or 'TWS no devolvió cierre ni ask')
+        print(json.dumps({'success': True, 'symbol': symbol, 'price': cierre, 'close': cierre,
+                          'high': numero_observado(barra.high) if barra else None,
+                          'low': numero_observado(barra.low) if barra else None,
+                          'open': numero_observado(barra.open) if barra else None,
+                          'mode': 'LIVE_TWS_HISTORICAL_FEED', **puntas}))
+    except Exception as error:
+        print(json.dumps({'success': False, 'error': f'Cotización de {symbol}: {error}'}))
+    finally:
+        ib.disconnect()
 
 
 def cmd_options_chain(args):

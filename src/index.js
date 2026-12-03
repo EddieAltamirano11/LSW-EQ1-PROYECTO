@@ -1,3 +1,4 @@
+import { iniciarProgramador } from './api/v1/services/collaresProgramados.js';
 import app from './app.js';
 import config from './config/config.js';
 import { connectMongoDB, getMongoStatus } from './config/mongo.config.js';
@@ -48,6 +49,8 @@ const startServer = async () => {
     console.log('===============================================================\n');
   });
 
+  const programador = iniciarProgramador();
+  server.once("close", () => clearInterval(programador));
   return server;
 };
 

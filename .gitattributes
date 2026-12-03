@@ -1,0 +1,9 @@
+# Excluir de git archive los archivos ya versionados de uso interno.
+/.agents export-ignore
+/.claude export-ignore
+/FE_DE_ERRATAS.md export-ignore
+/docs/GUIA_DEFENSA_TADEO_LEGS_METRICS_PAYOFF.md export-ignore
+/docs/GUIA_DEFENSA_TADEO_LEGS_METRICS_PAYOFF.pdf export-ignore
+/public/login/coins.png export-ignore
+/public/login/coins-table.png export-ignore
+/public/login/coins-table-front.png export-ignore

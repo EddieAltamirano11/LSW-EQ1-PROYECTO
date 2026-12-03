@@ -4244,6 +4244,179 @@
           }
         }
       ]
+    },
+    {
+      "name": "T4 Act3 · Gestión y screener",
+      "item": [
+        {
+          "name": "Consultar subyacentes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrlScreener}}/crud?entity=subyacentes&ProcessType=GetAll&DBServer=Supabase",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenScreener}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Consultar bitácora",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrlScreener}}/crud?entity=bitacora&ProcessType=GetAll&DBServer=MongoDB",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenScreener}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Alta de subyacente",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrlScreener}}/crud?entity=subyacentes&ProcessType=AddOne&DBServer=Supabase",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenScreener}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symbol\": \"{{tickerPrueba}}\",\n  \"companyName\": \"Prueba académica\",\n  \"spotPrice\": 100\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('t4Id');",
+                  "pm.variables.set('tickerPrueba', 'QA' + pm.variables.replaceIn('{{$guid}}').slice(0, 6).toUpperCase());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const step = pm.response.json().data.find(item => item.principal);",
+                  "  pm.collectionVariables.set('t4Id', step.dataRes[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar registro de prueba",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrlScreener}}/crud?entity=subyacentes&ProcessType=UpdateOne&DBServer=Supabase&id={{t4Id}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenScreener}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"Prueba T4 editada\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Leer registro de prueba",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrlScreener}}/crud?entity=subyacentes&ProcessType=GetOne&DBServer=Supabase&id={{t4Id}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenScreener}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Eliminar registro de prueba",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrlScreener}}/crud?entity=subyacentes&ProcessType=DeleteOne&DBServer=Supabase&id={{t4Id}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenScreener}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Modo libre",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrlScreener}}/strategy-screener/run",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenScreener}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"FREE\",\n  \"activeCores\": [\n    \"001\",\n    \"002\"\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Por empresa",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrlScreener}}/strategy-screener/run",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenScreener}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"BY_TICKER\",\n  \"ticker\": \"MSFT\",\n  \"activeCores\": [\n    \"001\",\n    \"002\"\n  ]\n}"
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -204,6 +204,7 @@ export const createWebullOrder = async (orden) => {
       '--option_type', orden.option.optionType,
       '--expire_date', orden.option.expiration,
       '--strategy', orden.strategy,
+      ...(orden.scheduledClientId ? ['--client_order_id', orden.scheduledClientId] : []),
       ...(orden.strategy === 'COVERED_STOCK' ? ['--stock_price', String(orden.stockPrice)] : []),
       ...comunes,
     ])

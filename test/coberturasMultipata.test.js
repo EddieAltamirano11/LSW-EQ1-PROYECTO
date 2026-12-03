@@ -152,6 +152,8 @@ test('Auto-Collar en Webull: primero el Put y después el COVERED_STOCK con lím
   const combo = d.enviadas[1];
   assert.equal(combo.limitPrice, Number((228.2 - 4.9).toFixed(2)));
   assert.equal(combo.stockPrice, 228.2);
+  assert.deepEqual(d.guardadas[0].legs.map(l => l.legRole), ['HEDGE_FLOOR','UNDERLYING','FINANCE_CEILING']);
+  assert.equal(d.guardadas[0].legs[1].brokerOrderId, d.guardadas[0].legs[2].brokerOrderId);
 });
 
 test('el collar manual exige las primas de ambas patas', async () => {

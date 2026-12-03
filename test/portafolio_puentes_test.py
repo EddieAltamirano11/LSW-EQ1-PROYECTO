@@ -117,7 +117,10 @@ class PruebasCotizacionIbkr(unittest.TestCase):
         self.assertEqual(cotizacion['price'], 265.29)
 
     def testSinPuntasDeTwsNoLasDerivaDelCierre(self):
-        cotizacion = self._cotizar(self._conexion(float('nan'), float('nan')))
+        conexion = self._conexion(float('nan'), float('nan'))
+        cotizacion = self._cotizar(conexion)
+        self.assertEqual([args[0][0] for args in conexion.reqMarketDataType.call_args_list], [1, 4])
+        self.assertIn('TWS', cotizacion['quoteDiagnostic'])
         self.assertIsNone(cotizacion['bid'])
         self.assertIsNone(cotizacion['ask'])
         self.assertEqual(cotizacion['price'], 265.29)

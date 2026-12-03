@@ -22,7 +22,7 @@ export const runBridge = (command, args = []) => {
     const pythonCmd = process.env.PYTHON_BIN || defaultPython;
     const result = spawnSync(pythonCmd, [BRIDGE_SCRIPT, command, ...args], {
       encoding: 'utf-8',
-      timeout: 15000,
+      timeout: command === 'quote' ? 23000 : 15000,
       env: {
         ...process.env,
         IBKR_TWS_HOST: config.IBKR_TWS_HOST || '147.182.206.211',
@@ -89,7 +89,7 @@ export const getIBKRQuote = async (symbol) => {
   const ticker = symbol.toUpperCase();
   const cotizacion = exigirPuente('Interactive Brokers TWS', runBridge('quote', ['--symbol', ticker]));
   const ultimo = numeroReportado(cotizacion.price);
-  if (!(ultimo > 0)) throw boom.badGateway(`Interactive Brokers no informó un precio para ${ticker}.`);
+  if (!(ultimo > 0) && !(cotizacion.ask > 0)) throw boom.badGateway(`Interactive Brokers no informó un precio para ${ticker}.`);
   const positivo = valor => (numeroReportado(valor) > 0 ? numeroReportado(valor) : null);
   return {
     broker: 'IBKR',
@@ -105,6 +105,8 @@ export const getIBKRQuote = async (symbol) => {
     peRatio: numeroReportado(cotizacion.peRatio),
     bidSize: positivo(cotizacion.bidSize),
     askSize: positivo(cotizacion.askSize),
+    marketDataType: cotizacion.marketDataType ?? null,
+    quoteDiagnostic: cotizacion.quoteDiagnostic ?? null,
     timestamp: cotizacion.timestamp ?? null,
     source: 'Interactive Brokers TWS Market Data Feed',
   };

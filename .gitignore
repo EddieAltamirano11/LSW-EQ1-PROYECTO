@@ -9,3 +9,16 @@ __pycache__/
 *.pyc
 postman
 .postman
+
+# Entornos locales y configuraciones de asistentes
+.venv/
+/.agents/
+/.claude/
+
+# Material interno y recursos sin uso en la entrega
+/FE_DE_ERRATAS.md
+/docs/GUIA_DEFENSA_TADEO_LEGS_METRICS_PAYOFF.md
+/docs/GUIA_DEFENSA_TADEO_LEGS_METRICS_PAYOFF.pdf
+/public/login/coins.png
+/public/login/coins-table.png
+/public/login/coins-table-front.png

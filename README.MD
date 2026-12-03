@@ -154,3 +154,13 @@ OpenSpec `validar-entrada-black-scholes`. La [evidencia SDD](docs/EVIDENCIA_SDD_
 reúne los artefactos, la comparación antes/después, la atribución del trabajo
 asistido por IA y los comandos de verificación. La optimización manual se registra
 por separado cuando el equipo la realice y pueda acreditarla.
+
+### Programar un autocollar Webull desde la PWA
+
+En **Auto-Collar**, selecciona Webull y revisa el símbolo y los dos contratos de la vista previa. En **Programar para la próxima sesión de Webull** introduce el máximo total en USD para **100 acciones + una put − una call**, antes de comisiones. El botón programa los contratos para la siguiente apertura regular del calendario bursátil. El panel muestra la apertura en hora de Nueva York y permite cancelar mientras la solicitud siga pendiente o en validación. **Ejecutar ahora** sigue siendo una operación independiente.
+
+La cola se guarda en la colección MongoDB `collares_programados`, incluso cuando la estrategia final se guarda en Supabase. Express debe estar activo durante la sesión y tener acceso a MongoDB, al calendario de Alpaca y a la cuenta configurada de Webull. Una instancia dormida procesa pendientes al despertar dentro de esa sesión. Al cierre las solicitudes pendientes vencen. El backend valida de nuevo contratos, precios, tenencia y poder de compra. Un cambio de condiciones deja la solicitud en **REVISAR**. Si se interrumpe un envío, **CONCILIAR** muestra las referencias Webull de ambas órdenes. Comprueba esas referencias en la cuenta antes de intervenir. **ACEPTADA** indica que el broker aceptó las órdenes; los llenados se consultan en su libro.
+
+La API usa una sesión autenticada en `/api/v2/hedging/webull/programados`. GET lista las solicitudes del usuario para la base seleccionada. POST recibe `symbol`, `putContractSymbol`, `callContractSymbol`, `maxTotal` y un UUID en `requestId`. Reutiliza ese UUID si pierdes la respuesta. DELETE sobre `/api/v2/hedging/webull/programados/{id}` cancela una solicitud pendiente.
+
+En IBKR, la consulta de cotización devuelve `marketDataType` y, cuando falta el ask, `quoteDiagnostic`. El puente intenta primero datos en vivo y después datos diferidos/congelados. Comprueba el diagnóstico y el permiso de datos en TWS si ambos intentos terminan sin oferta de venta.

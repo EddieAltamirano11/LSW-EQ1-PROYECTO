@@ -299,7 +299,7 @@ def cmd_place_option(args, tc, acc_id, _meta):
         imprimir({'success': False, 'status': 400, 'error': error})
         return
     symbol = args.symbol.upper()
-    client_order_id = uuid.uuid4().hex
+    client_order_id = args.client_order_id or uuid.uuid4().hex
     pata_opcion = {
         "side": args.action.upper() if estrategia == 'SINGLE' else "SELL",
         "quantity": str(args.qty),
@@ -379,6 +379,7 @@ def construir_parser():
     p_opt.add_argument('--action', required=True, choices=['BUY', 'SELL'], type=str.upper)
     p_opt.add_argument('--type', required=True, choices=['LIMIT', 'MARKET'], type=str.upper)
     p_opt.add_argument('--price', type=float)
+    p_opt.add_argument('--client_order_id')
     p_opt.add_argument('--stock_price', type=float)
     p_opt.add_argument('--strategy', default='SINGLE', choices=['SINGLE', 'COVERED_STOCK'], type=str.upper)
     p_opt.add_argument('--time_in_force', default='DAY', choices=['DAY', 'GTC'], type=str.upper)

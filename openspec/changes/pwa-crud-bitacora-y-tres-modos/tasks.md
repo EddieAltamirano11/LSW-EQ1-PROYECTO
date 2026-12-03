@@ -18,4 +18,4 @@
 
 - [x] 3.1 `npm test` y `npm --prefix client test` en verde.
 - [x] 3.2 Ejecutar la migración en Supabase y verificar la bitácora con la base real. Evidencia: `GetAll` de subyacentes con `DBServer=Supabase` respondió `bitacoraPersisted: true` y la consulta `entity=bitacora` devolvió la entrada (2026-12-02).
-- [ ] 3.3 Agregar los ejemplos del CRUD único a las colecciones Postman y a `spec/openspec.yaml`.
+- [x] 3.3 Agregar los ejemplos del CRUD único a las colecciones Postman y a `spec/openspec.yaml`.

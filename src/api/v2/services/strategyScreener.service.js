@@ -198,7 +198,8 @@ export function createStrategyScreener({ marketData = market, edgar = sec, unive
       const reasons = [...new Set(rows.map(row => row.reason))].slice(0, 3);
       throw boom.serverUnavailable(`Datos reales insuficientes. ${reasons.join(' ')}`);
     }
-    const candidates = rows.filter(row => !row.reason).sort((a, b) => b.score - a.score || a.symbol.localeCompare(b.symbol))
+    const rankingScore = row => criteria.mode === 'BY_STRATEGY' ? row.strategies[criteria.strategy].score : row.score;
+    const candidates = rows.filter(row => !row.reason).sort((a, b) => rankingScore(b) - rankingScore(a) || a.symbol.localeCompare(b.symbol))
       .slice(0, criteria.limit).map(({ incomplete, ...row }, index) => ({ ...row, partial: Boolean(incomplete), rank: index + 1 }));
     const excluded = rows.filter(row => row.reason).map(({ incomplete, ...row }) => row);
     const status = rows.some(row => row.incomplete) ? 'PARTIAL' : 'COMPLETE';
@@ -213,8 +214,9 @@ export function createStrategyScreener({ marketData = market, edgar = sec, unive
     }))).sort((a, b) => b.score - a.score || a.ticker.localeCompare(b.ticker) || a.strategy.localeCompare(b.strategy));
     const rankings = Object.fromEntries(strategyIds.map(id => [id,
       results.filter(item => item.strategy === id).slice(0, criteria.limit).map((item, index) => ({ ...item, rank: index + 1 }))]));
+    const rankedPairs = new Set(Object.values(rankings).flat().map(item => `${item.strategy}:${item.ticker}`));
     return { asOf: iso(asOf), mode: criteria.mode, generatedAt: new Date(time).toISOString(), criteria, status,
-      results: criteria.mode === 'BY_TICKER' ? results : results.slice(0, criteria.limit * strategyIds.length),
+      results: criteria.mode === 'BY_TICKER' ? results : results.filter(item => rankedPairs.has(`${item.strategy}:${item.ticker}`)),
       rankings, candidates, excluded };
   };
 }

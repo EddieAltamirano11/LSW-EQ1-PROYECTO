@@ -27,11 +27,15 @@ function chain({ conCall = true } = {}) {
   return { target: Date.parse(base.expiration), evidence: [observed], contracts };
 }
 
-function screener(universe, { sinCall = new Set(), marginal = new Set() } = {}) {
+function screener(universe, { premium = {}, sinCall = new Set(), marginal = new Set() } = {}) {
   return createStrategyScreener({ universe, now: () => asOf,
     edgar: { issuerIndex: async () => new Map(), statements: async symbol => financial(marginal.has(symbol) ? 'MARGINAL' : 'VIABLE') },
     marketData: { obtenerSesionBursatil: async () => ({}), obtenerPrecioSubyacente: async () => stock,
-      obtenerFechaResultados: async () => earnings, obtenerCadenaOpciones: async symbol => chain({ conCall: !sinCall.has(symbol) }) },
+      obtenerFechaResultados: async () => earnings, obtenerCadenaOpciones: async symbol => {
+        const data = chain({ conCall: !sinCall.has(symbol) });
+        if (premium[symbol]) Object.assign(data.contracts[0], { bid: premium[symbol] - 0.05, ask: premium[symbol] });
+        return data;
+      } },
   });
 }
 
@@ -98,4 +102,14 @@ test('BY_STRATEGY conserva el contrato vigente del Collar (candidates sin result
   assert.equal('results' in out, false);
   assert.equal(out.candidates[0].symbol, 'AAA');
   assert.equal(out.candidates[0].cores['004'].result.eligible, true);
+});
+
+test('Por estrategia conserva el top de Libre antes de aplicar el límite', async () => {
+  const run = screener(['AAA', 'BBB'].map(symbol => ({ symbol, companyName: symbol })), { premium: { AAA: 4, BBB: 1 } });
+  const common = { activeCores: ['002'], limit: 1 };
+  const free = await run(parseScreenerInput({ ...common, mode: 'FREE' }));
+  const fixed = await run(parseScreenerInput({ ...common, mode: 'BY_STRATEGY', strategy: 'PROTECTIVE_PUT' }));
+  assert.deepEqual(free.results.filter(row => row.strategy === 'PROTECTIVE_PUT').map(row => row.ticker), ['BBB']);
+  assert.equal(free.rankings.PROTECTIVE_PUT[0].ticker, 'BBB');
+  assert.equal(fixed.candidates[0].symbol, free.rankings.PROTECTIVE_PUT[0].ticker);
 });

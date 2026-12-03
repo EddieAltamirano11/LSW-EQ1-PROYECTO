@@ -74,12 +74,12 @@ export function crearCoberturas(dependencias = {}) {
     let falla = null;
     for (const pata of patas) {
       try {
-        const respuesta = await d.enviar(pata.orden, broker);
-        resultados.push({ ...pata.info, orderId: String(respuesta.order.id), status: respuesta.order.status ?? null,
+        const respuesta = await d.enviar(pata.orden, broker, pata.clientOrderId);
+        resultados.push({ ...pata.info, registro: pata.registro, orderId: String(respuesta.order.id), status: respuesta.order.status ?? null,
           filledQty: respuesta.order.filledQty ?? null, brokerMessage: respuesta.message ?? null, accepted: true, verifiedInBroker: false });
       } catch (error) {
         falla = { legRole: pata.info.legRole, message: error.message, statusCode: error.output?.statusCode ?? 500 };
-        resultados.push({ ...pata.info, orderId: null, status: null, filledQty: null, brokerMessage: error.message, accepted: false, verifiedInBroker: false });
+        resultados.push({ ...pata.info, registro: pata.registro, orderId: null, status: null, filledQty: null, brokerMessage: error.message, accepted: false, verifiedInBroker: false });
         break;
       }
     }
@@ -132,7 +132,9 @@ export function crearCoberturas(dependencias = {}) {
       const error = resultado.falla.statusCode >= 500
         ? boom.boomify(new Error(resultado.falla.message), { statusCode: resultado.falla.statusCode === 502 ? 502 : 503 })
         : boom.badRequest(`${broker} rechazó la primera pata (${resultado.falla.legRole}): ${resultado.falla.message}. No se envió nada más ni se guardó la estrategia.`);
-      throw conDatos(error, { orders, failure: resultado.falla });
+      const fueraDeHorario = descripcion === 'Collar' && broker === 'WEBULL' && resultado.falla.message.includes('OPENAPI_OPTION_CAN_NOT_TRADING_FOR_FIXGW_NOT_READY');
+      if (fueraDeHorario) error.output.payload.message += ' Puedes programar el autocollar para la próxima sesión regular.';
+      throw conDatos(error, { orders, failure: resultado.falla, ...(fueraDeHorario ? { reason: 'WEBULL_OPTIONS_SESSION_CLOSED' } : {}) });
     }
     if (resultado.estado === 'SIN_RESIDUOS') {
       throw conDatos(boom.badRequest(`Falló la pata ${resultado.falla.legRole} en ${broker}: ${resultado.falla.message}. Las patas aceptadas se cancelaron (confirmado por el broker); no se guardó la estrategia.`),
@@ -149,7 +151,7 @@ export function crearCoberturas(dependencias = {}) {
 
   async function precioAcciones(ticker, broker) {
     const cotizacion = await d.cotizar(ticker, broker);
-    if (!(cotizacion?.ask > 0)) throw boom.serverUnavailable(`${broker} no informó el ask de ${ticker}; no se envían órdenes sin una cotización observada.`);
+    if (!(cotizacion?.ask > 0)) throw boom.serverUnavailable(`${broker} no informó el ask de ${ticker}; no se envían órdenes sin una cotización observada.${cotizacion?.quoteDiagnostic ? ` ${cotizacion.quoteDiagnostic}` : ''}`);
     return cotizacion;
   }
 
@@ -235,7 +237,7 @@ export function crearCoberturas(dependencias = {}) {
     return par;
   }
 
-  async function autoCollar(params, dbTarget) {
+  async function autoCollar(params, dbTarget, programacion) {
     const ticker = String(params.symbol ?? '').toUpperCase();
     if (!ticker) throw boom.badRequest('symbol es obligatorio.');
     const broker = String(params.broker ?? 'WEBULL').toUpperCase();
@@ -282,6 +284,10 @@ export function crearCoberturas(dependencias = {}) {
       });
     }
 
+    if (programacion) {
+      await programacion.antesDeEnviar({ patas, put, call });
+      for (const pata of patas) pata.clientOrderId = programacion.ids[pata.info.legRole];
+    }
     const resultado = await ejecutarPatas(patas, broker);
     const neto = call.bid - put.ask;
     const documento = {

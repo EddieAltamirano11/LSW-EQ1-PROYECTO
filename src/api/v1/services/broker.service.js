@@ -325,7 +325,7 @@ async function validarBuyingPower(orden, broker) {
   }
 }
 
-export const createBrokerOrder = async (orderPayload, broker = 'WEBULL') => {
+export const createBrokerOrder = async (orderPayload, broker = 'WEBULL', scheduledClientId) => {
   const orden = validarOrden(orderPayload);
   const destino = elegirBroker(orderPayload?.broker || broker);
   const corredor = adaptador(destino);
@@ -333,7 +333,7 @@ export const createBrokerOrder = async (orderPayload, broker = 'WEBULL') => {
   if (orden.instrumentType === 'EQUITY' && orden.side === 'sell') await validarTenencia(orden, destino);
   if (orden.side === 'buy' || orden.strategy === 'COVERED_STOCK') await validarBuyingPower(orden, destino);
 
-  const aceptada = await corredor.placeOrder({ ...orden, dbTarget: orderPayload.dbTarget, database: orderPayload.database });
+  const aceptada = await corredor.placeOrder({ ...orden, scheduledClientId, dbTarget: orderPayload.dbTarget, database: orderPayload.database });
   return {
     message: `Orden enviada a ${destino}: el broker la aceptó con el identificador ${aceptada.id}. `
       + (aceptada.filledQty > 0 ? `Cantidad ejecutada reportada: ${aceptada.filledQty}.` : 'El llenado se consulta en las órdenes del broker.'),

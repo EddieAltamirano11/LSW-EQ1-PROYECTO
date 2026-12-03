@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import * as HedgingController from '../controllers/hedging.controller.js';
 
+import programados from './collaresProgramados.routes.js';
+
 const router = Router();
+router.use('/webull/programados', programados);
 
 // === ESTRATEGIAS PRINCIPALES Y OPTIMIZACIÓN AUTOMÁTICA ===
 router.get('/', HedgingController.listStrategies);

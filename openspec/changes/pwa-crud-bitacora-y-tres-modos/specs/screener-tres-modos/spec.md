@@ -13,3 +13,7 @@
 #### Scenario: Empresa vetada
 - **WHEN** se ejecuta BY_TICKER para una empresa MARGINAL
 - **THEN** `results` está vacío y la empresa aparece en `excluded` con `VIABILITY_VETO`
+
+#### Scenario: Una estrategia fija conserva los mejores candidatos de Libre
+- **WHEN** coinciden el corte, universo, cores, horizonte y límite de ambos modos
+- **THEN** BY_STRATEGY devuelve los mismos tickers en el orden del ranking de esa estrategia en FREE, aplicando el límite después de ordenar por puntaje adaptado
