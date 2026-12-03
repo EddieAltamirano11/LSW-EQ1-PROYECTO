@@ -8,14 +8,29 @@ import { assertBrokerAndDatabasesReadiness } from './preflight.service.js';
 
 const MINUTO = 60_000;
 const hash = (valor) => createHash('sha256').update(valor).digest('hex');
-const entorno = () =>
+export const BROKERS_PROGRAMABLES = ['WEBULL', 'IBKR'];
+// Cada broker tiene su propio entorno (credenciales/cuenta): una solicitud solo se procesa con el entorno que la creó.
+const entorno = (broker = 'WEBULL') =>
   hash(
-    JSON.stringify([
-      process.env.WEBULL_ENDPOINT || 'api.sandbox.webull.com',
-      process.env.WEBULL_APP_KEY,
-      process.env.WEBULL_ACCOUNT_ID,
-    ]),
+    JSON.stringify(
+      broker === 'IBKR'
+        ? ['IBKR', process.env.IBKR_TWS_HOST, process.env.IBKR_TWS_PORT, process.env.IBKR_ACCOUNT_ID]
+        : [
+            process.env.WEBULL_ENDPOINT || 'api.sandbox.webull.com',
+            process.env.WEBULL_APP_KEY,
+            process.env.WEBULL_ACCOUNT_ID,
+          ],
+    ),
   );
+// Las solicitudes anteriores a IBKR no guardaban broker: son de Webull.
+const delBroker = (broker) => (broker === 'WEBULL' ? { broker: { $in: ['WEBULL', null] } } : { broker });
+const nombreBroker = (broker) => (broker === 'IBKR' ? 'IBKR' : 'Webull');
+// Webull envía el Put y el combo COVERED_STOCK; IBKR envía Put, acciones y Call por separado.
+const PATAS = { WEBULL: ['HEDGE_FLOOR', 'COVERED_STOCK'], IBKR: ['HEDGE_FLOOR', 'UNDERLYING', 'FINANCE_CEILING'] };
+function exigirBroker(broker) {
+  if (!BROKERS_PROGRAMABLES.includes(broker)) throw boom.badRequest('La programación admite WEBULL o IBKR.');
+  return broker;
+}
 const idCuenta = (cuenta) => cuenta.internalAccountId || cuenta.accountId;
 const opciones = { writeConcern: { w: 'majority' } };
 function almacen() {
@@ -23,10 +38,10 @@ function almacen() {
     throw boom.serverUnavailable('La cola de programación requiere conexión a MongoDB.');
   return mongoose.connection.db.collection('collares_programados', opciones);
 }
-function cantidadEnCartera(posiciones, symbol) {
+function cantidadEnCartera(posiciones, symbol, broker = 'WEBULL') {
   const filas = posiciones.filter((p) => p.symbol === symbol);
   if (filas.some((p) => !Number.isFinite(p.equityQty)))
-    throw boom.badGateway('Webull no confirmó la tenencia de acciones.');
+    throw boom.badGateway(`${nombreBroker(broker)} no confirmó la tenencia de acciones.`);
   return filas.reduce((total, p) => total + p.equityQty, 0);
 }
 
@@ -62,13 +77,15 @@ const campos = {
   attempt: 0,
   reservation: 0,
 };
-export async function programar(body, owner, dbTarget, deps = {}) {
+export async function programar(body, owner, dbTarget, deps = {}, broker = 'WEBULL') {
+  exigirBroker(broker);
   const intent = validarSolicitud(body);
   const col = almacen();
   const _id = hash(owner + ':' + body.requestId);
   const previo = await col.findOne({ _id });
   if (previo) {
-    if (previo.environment !== entorno() || previo.dbTarget !== dbTarget || Object.entries(intent).some(([k, v]) => previo[k] !== v))
+    if (previo.environment !== entorno(broker) || (previo.broker ?? 'WEBULL') !== broker || previo.dbTarget !== dbTarget
+      || Object.entries(intent).some(([k, v]) => previo[k] !== v))
       throw boom.conflict('El identificador ya corresponde a otra solicitud.');
     return col.findOne({ _id }, { projection: campos });
   }
@@ -77,10 +94,10 @@ export async function programar(body, owner, dbTarget, deps = {}) {
   const siguiente = calendario.sessions.find((s) => s.open > ahora);
   if (!siguiente) throw boom.serverUnavailable('No se pudo determinar la próxima apertura.');
   const [cuenta, posiciones] = await Promise.all([
-    (deps.account ?? getBrokerAccount)('WEBULL'),
-    (deps.positions ?? getBrokerPositions)('WEBULL'),
+    (deps.account ?? getBrokerAccount)(broker),
+    (deps.positions ?? getBrokerPositions)(broker),
   ]);
-  if (!idCuenta(cuenta)) throw boom.badGateway('Webull no confirmó la cuenta.');
+  if (!idCuenta(cuenta)) throw boom.badGateway(`${nombreBroker(broker)} no confirmó la cuenta.`);
   await col.createIndex(
     { reservation: 1 },
     { unique: true, partialFilterExpression: { reservation: { $type: 'string' } } },
@@ -91,7 +108,7 @@ export async function programar(body, owner, dbTarget, deps = {}) {
     throw boom.badRequest('Los contratos vencen antes de la sesión programada.');
   const reservation = hash(
     JSON.stringify([
-      entorno(),
+      entorno(broker),
       idCuenta(cuenta),
       siguiente.open,
       intent.putContractSymbol,
@@ -104,44 +121,57 @@ export async function programar(body, owner, dbTarget, deps = {}) {
     ...intent,
     owner,
     dbTarget,
-    environment: entorno(),
+    broker,
+    environment: entorno(broker),
     account: idCuenta(cuenta),
-    initialShares: cantidadEnCartera(posiciones, intent.symbol),
+    initialShares: cantidadEnCartera(posiciones, intent.symbol, broker),
     status: 'PENDIENTE',
     open: new Date(siguiente.open),
     close: new Date(siguiente.close),
     nextCheck: new Date(siguiente.open),
-    ids: { HEDGE_FLOOR: randomUUID().replaceAll('-', ''), COVERED_STOCK: randomUUID().replaceAll('-', '') },
+    ids: Object.fromEntries(PATAS[broker].map((rol) => [rol, randomUUID().replaceAll('-', '')])),
   };
   try {
     await col.insertOne({ _id, ...datos });
   } catch (e) {
     if (e.code !== 11000) throw e;
-    if (await col.findOne({ _id })) return programar(body, owner, dbTarget, deps);
+    if (await col.findOne({ _id })) return programar(body, owner, dbTarget, deps, broker);
     throw boom.conflict(
       'Ya existe una solicitud para estos contratos y sesión. Revisa su estado antes de programar otra.',
     );
   }
   return col.findOne({ _id }, { projection: campos });
 }
-export function listar(owner, dbTarget) {
+export function listar(owner, dbTarget, broker = 'WEBULL') {
+  exigirBroker(broker);
   return almacen()
-    .find({ owner, dbTarget, environment: entorno() }, { projection: campos })
+    .find({ owner, dbTarget, environment: entorno(broker), ...delBroker(broker) }, { projection: campos })
     .sort({ open: -1 })
     .limit(100)
     .toArray();
 }
-export async function cancelar(id, owner, dbTarget) {
+export async function cancelar(id, owner, dbTarget, broker = 'WEBULL') {
+  exigirBroker(broker);
   const cambio = await almacen().updateOne(
-    { _id: id, owner, dbTarget, environment: entorno(), status: { $in: ['PENDIENTE', 'VALIDANDO'] } },
+    { _id: id, owner, dbTarget, environment: entorno(broker), ...delBroker(broker), status: { $in: ['PENDIENTE', 'VALIDANDO'] } },
     { $set: { status: 'CANCELADA' }, $unset: { reservation: '' } },
   );
   if (!cambio.modifiedCount) throw boom.conflict('La solicitud ya no está pendiente de envío.');
 }
 
+// Costo neto en USD con los límites que recibirá el broker. Las opciones (y el combo COVERED_STOCK, cotizado por acción)
+// cuentan × 100 por contrato; las acciones, por unidad. El Call vendido por separado es un crédito y resta.
+export function costoTotal(patas) {
+  return patas.reduce((total, { orden }) => {
+    const porUnidad = orden.instrumentType === 'EQUITY' ? 1 : 100;
+    const credito = orden.side === 'sell' && orden.strategy !== 'COVERED_STOCK';
+    return total + (credito ? -1 : 1) * Math.round(orden.limitPrice * 100) * orden.qty * porUnidad / 100;
+  }, 0);
+}
+
 export function validarLimites(job, { patas, put, call }, cuenta, posiciones, ahora) {
   if (ahora < +job.open || ahora >= +job.close) throw boom.conflict('La sesión autorizada terminó.');
-  if (idCuenta(cuenta) !== job.account || cantidadEnCartera(posiciones, job.symbol) !== job.initialShares)
+  if (idCuenta(cuenta) !== job.account || cantidadEnCartera(posiciones, job.symbol, job.broker) !== job.initialShares)
     throw boom.conflict(
       'Cambió la cuenta o la tenencia. Revisa la cobertura antes de autorizar otra solicitud.',
     );
@@ -153,36 +183,36 @@ export function validarLimites(job, { patas, put, call }, cuenta, posiciones, ah
     )
   )
     throw boom.serverUnavailable('Aún faltan cotizaciones recientes de esta sesión.');
-  // Una put y un combo de 100 acciones. Los límites son los mismos que recibirá el broker.
-  const total = patas.reduce((s, p) => s + Math.round(p.orden.limitPrice * 100) * p.orden.qty, 0);
+  const total = costoTotal(patas);
   if (patas.some((p) => !(p.orden.limitPrice > 0)))
     throw boom.conflict('El precio límite de una pata dejó de ser válido.');
   if (!(total > 0) || total > job.maxTotal || total > cuenta.buyingPower)
     throw boom.conflict('El costo total supera el límite autorizado o el poder de compra.');
 }
 
-export async function procesar(col = almacen(), deps = {}) {
+export async function procesar(col = almacen(), deps = {}, broker = 'WEBULL') {
   const ahora = new Date();
-  const environment = entorno();
+  const environment = entorno(broker);
+  const propio = { environment, ...delBroker(broker) };
   await col.updateMany(
-    { environment, status: { $in: ['PENDIENTE', 'VALIDANDO'] }, close: { $lte: ahora } },
+    { ...propio, status: { $in: ['PENDIENTE', 'VALIDANDO'] }, close: { $lte: ahora } },
     { $set: { status: 'VENCIDA' } },
   );
   // Un proceso caído después de reservar los envíos puede haber colocado una o ambas órdenes.
   // Nunca se vuelve a reservar ese trabajo. Se consultan ambas claves de cliente para conciliación.
   const incierta = await col.findOneAndUpdate(
-    { environment, status: 'ENVIANDO', lease: { $lte: ahora } },
+    { ...propio, status: 'ENVIANDO', lease: { $lte: ahora } },
     {
       $set: {
         status: 'CONCILIAR',
-        message: 'Envío interrumpido. Verifica las dos referencias en Webull antes de actuar.',
+        message: `Envío interrumpido. Verifica las referencias de cada pata en ${nombreBroker(broker)} antes de actuar.`,
       },
     },
     { returnDocument: 'after' },
   );
   if (incierta) {
     try {
-      const libro = await (deps.orders ?? getBrokerOrders)('all', 'WEBULL');
+      const libro = await (deps.orders ?? getBrokerOrders)('all', broker);
       const vistas = libro.filter((o) => Object.values(incierta.ids).includes(o.clientOrderId));
       await col.updateOne(
         { _id: incierta._id, status: 'CONCILIAR' },
@@ -196,7 +226,7 @@ export async function procesar(col = almacen(), deps = {}) {
   }
   const job = await col.findOneAndUpdate(
     {
-      environment,
+      ...propio,
       open: { $lte: ahora },
       close: { $gt: ahora },
       $or: [
@@ -211,11 +241,11 @@ export async function procesar(col = almacen(), deps = {}) {
   const claim = { _id: job._id, attempt: job.attempt };
   let enviando = false;
   try {
-    await (deps.preflight ?? assertBrokerAndDatabasesReadiness)({ broker: 'WEBULL', dbTarget: job.dbTarget });
+    await (deps.preflight ?? assertBrokerAndDatabasesReadiness)({ broker, dbTarget: job.dbTarget });
     const resultado = await (deps.execute ?? coberturas.autoCollar)(
       {
         symbol: job.symbol,
-        broker: 'WEBULL',
+        broker,
         sharesCount: 100,
         putContractSymbol: job.putContractSymbol,
         callContractSymbol: job.callContractSymbol,
@@ -224,8 +254,8 @@ export async function procesar(col = almacen(), deps = {}) {
       {
         ids: job.ids,
         antesDeEnviar: async (precios) => {
-          const cuenta = await (deps.account ?? getBrokerAccount)('WEBULL');
-          const posiciones = await (deps.positions ?? getBrokerPositions)('WEBULL');
+          const cuenta = await (deps.account ?? getBrokerAccount)(broker);
+          const posiciones = await (deps.positions ?? getBrokerPositions)(broker);
           validarLimites(job, precios, cuenta, posiciones, Date.now());
           const cambio = await col.updateOne(
             { ...claim, status: 'VALIDANDO', close: { $gt: new Date() } },
@@ -264,9 +294,14 @@ export function iniciarProgramador() {
     if (trabajando || mongoose.connection.readyState !== 1) return;
     trabajando = true;
     try {
-      await procesar();
-    } catch (error) {
-      console.warn('Programador Webull:', error.message);
+      // Un broker caído no detiene la cola del otro.
+      for (const broker of BROKERS_PROGRAMABLES) {
+        try {
+          await procesar(undefined, {}, broker);
+        } catch (error) {
+          console.warn(`Programador ${nombreBroker(broker)}:`, error.message);
+        }
+      }
     } finally {
       trabajando = false;
     }

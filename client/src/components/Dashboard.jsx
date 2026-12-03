@@ -1,4 +1,4 @@
-import ProgramarCollarWebull from './ProgramarCollarWebull.jsx';
+import ProgramarCollar from './ProgramarCollar.jsx';
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   TrendingUp,
@@ -1731,7 +1731,7 @@ export default function Dashboard({ session, apiBase, onSessionChange, onSignIn 
                 {/* ======================================================== */}
                 {/* ESTRATEGIA 1: AUTO-COLLAR SPREAD                         */}
                 {/* ======================================================== */}
-                {activeStrategyTab === "collar" && brokerTarget === "WEBULL" && <ProgramarCollarWebull apiBase={apiBase} token={session?.token} database={databaseTarget} vista={vistaCollar.fase === "lista" && vistaCollar.vista?.symbol === selectedAsset.symbol ? vistaCollar.vista : null} />}
+                {activeStrategyTab === "collar" && ['WEBULL', 'IBKR'].includes(brokerTarget) && <ProgramarCollar key={brokerTarget} broker={brokerTarget} apiBase={apiBase} token={session?.token} database={databaseTarget} vista={vistaCollar.fase === "lista" && vistaCollar.vista?.symbol === selectedAsset.symbol ? vistaCollar.vista : null} />}
                 {activeStrategyTab === 'collar' && (
                   <BoletaCollar
                     estado={vistaCollar}

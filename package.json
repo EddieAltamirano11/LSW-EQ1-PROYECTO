@@ -5,7 +5,8 @@
   "type": "module",
   "main": "src/index.js",
   "scripts": {
-    "dev": "nodemon --experimental-websocket src/index.js",
+    "dev": "node scripts/dev.mjs",
+    "dev:api": "nodemon --experimental-websocket src/index.js",
     "start": "node --experimental-websocket src/index.js",
     "build": "npm --prefix client install && npm --prefix client run build",
     "test": "node --test",

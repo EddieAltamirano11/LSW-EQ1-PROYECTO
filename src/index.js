@@ -32,12 +32,13 @@ const startServer = async () => {
     const apiUrl = `${serverUrl}${config.API_URL}`;
     const docsUrl = `${apiUrl}/docs`;
     const specUrl = `${apiUrl}/spec.json`;
-    const clientUrl = 'http://localhost:5174';
+    // Vite usa 5173 por defecto; si estuviera ocupado, su propia salida indica el puerto que tomó.
+    const clientUrl = 'http://localhost:5173';
 
     console.log('\n===============================================================');
     console.log('   SERVIDORES ACTIVOS — LISTOS PARA CONEXIÓN');
     console.log('===============================================================');
-    console.log(`   ➜  Fontend:   ${clientUrl}`);
+    console.log(`   ➜  Frontend (Vite):             ${clientUrl}`);
     console.log(`   ➜  Servidor Backend (REST):     ${serverUrl}`);
     console.log(`   ➜  Endpoints API Base:          ${apiUrl}`);
     console.log(`   ➜  Documentación OpenSpec:      ${docsUrl}`);

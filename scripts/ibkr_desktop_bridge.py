@@ -195,6 +195,7 @@ def cmd_orders(args):
                 orders.append({
                     'id': str(t.order.orderId or t.order.permId),
                     'permId': str(t.order.permId),
+                    'clientOrderId': t.order.orderRef or None,
                     'symbol': t.contract.symbol,
                     'secType': t.contract.secType,
                     'action': t.order.action,
@@ -418,7 +419,8 @@ def cmd_place_order(args):
     option_type = getattr(args, 'option_type', 'CALL').upper()
     strike_price = float(getattr(args, 'strike_price', 0.0) or 0.0)
     expire_date = getattr(args, 'expire_date', '2026-12-18')
-    client_order_id = uuid.uuid4().hex
+    # La cola de programación fija el identificador para conciliar un envío interrumpido; TWS lo guarda en orderRef.
+    client_order_id = getattr(args, 'client_order_id', None) or uuid.uuid4().hex
 
     ib = get_ib_connection()
     if ib and ib.isConnected():
@@ -441,6 +443,7 @@ def cmd_place_order(args):
                 else:
                     order = MarketOrder(action, qty)
                 order.account = ACCOUNT_ID
+                order.orderRef = client_order_id
                 trade = ib.placeOrder(contract, order)
                 for _ in range(5):
                     ib.sleep(0.5)
@@ -508,6 +511,7 @@ def cmd_place_order(args):
                 else:
                     order = MarketOrder(action, qty)
                 order.account = ACCOUNT_ID
+                order.orderRef = client_order_id
                 trade = ib.placeOrder(contract, order)
                 for _ in range(5):
                     ib.sleep(0.5)
@@ -645,6 +649,7 @@ def main():
     p_order.add_argument('--option_type', default='CALL')
     p_order.add_argument('--strike_price', type=float, default=0.0)
     p_order.add_argument('--expire_date', default='2026-10-16')
+    p_order.add_argument('--client_order_id', default=None)
 
     p_cancel = subparsers.add_parser('cancel_order')
     p_cancel.add_argument('--order_id', required=True)

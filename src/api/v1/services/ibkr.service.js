@@ -16,9 +16,10 @@ const BRIDGE_SCRIPT = path.join(__dirname, '../../../../scripts/ibkr_desktop_bri
  */
 export const runBridge = (command, args = []) => {
   try {
-    const defaultPython = fs.existsSync(path.join(process.cwd(), '.venv/bin/python3'))
-      ? path.join(process.cwd(), '.venv/bin/python3')
-      : (process.platform === 'win32' ? 'python' : 'python3');
+    // Python del entorno virtual del proyecto: .venv/bin en Linux y macOS, .venv\\Scripts en Windows.
+    const enEntorno = [path.join(process.cwd(), '.venv/bin/python3'), path.join(process.cwd(), '.venv', 'Scripts', 'python.exe')]
+      .find((ruta) => fs.existsSync(ruta));
+    const defaultPython = enEntorno ?? (process.platform === 'win32' ? 'python' : 'python3');
     const pythonCmd = process.env.PYTHON_BIN || defaultPython;
     const result = spawnSync(pythonCmd, [BRIDGE_SCRIPT, command, ...args], {
       encoding: 'utf-8',
@@ -153,7 +154,7 @@ export const getIBKROrders = async (status = 'all') => {
   const ordenes = respuesta.orders.map((ord) => ({
     broker: 'IBKR',
     id: ord.id ?? ord.permId ? String(ord.id ?? ord.permId) : null,
-    clientOrderId: ord.permId ?? null,
+    clientOrderId: ord.clientOrderId ?? ord.permId ?? null,
     symbol: ord.symbol ?? null,
     assetClass: ord.secType === 'OPT' ? 'us_option' : ord.secType === 'STK' ? 'us_equity' : null,
     quantity: numeroReportado(ord.qty),
@@ -181,6 +182,7 @@ export const createIBKROrder = async (orden) => {
     '--instrument_type', orden.instrumentType,
   ];
   if (orden.type === 'limit') argumentos.push('--price', String(orden.limitPrice));
+  if (orden.scheduledClientId) argumentos.push('--client_order_id', orden.scheduledClientId);
   if (orden.instrumentType === 'OPTION') {
     argumentos.push('--option_type', orden.option.optionType, '--strike_price', String(orden.option.strike), '--expire_date', orden.option.expiration);
   }

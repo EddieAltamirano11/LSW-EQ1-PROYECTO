@@ -34,24 +34,31 @@
 
 ## 🚀 Instalación y Despliegue Local
 
+La guía paso a paso desde un equipo nuevo (programas, MongoDB Atlas, Supabase, Alpaca, Webull y TWS) está en
+[TUTORIAL_T4_ACT3_WINDOWS.md](TUTORIAL_T4_ACT3_WINDOWS.md) y [TUTORIAL_T4_ACT3_LINUX.md](TUTORIAL_T4_ACT3_LINUX.md).
+Resumen:
+
 1. **Clonar el repositorio:**
    ```bash
    git clone git@github.com:EddieAltamirano11/LSW-EQ1-PROYECTO.git
    cd LSW-EQ1-PROYECTO
    ```
 
-2. **Instalar dependencias:**
+2. **Instalar dependencias** (backend, cliente y puentes de Python):
    ```bash
-   npm install
+   npm ci
+   npm --prefix client ci
+   python3.11 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
    ```
 
 3. **Variables de entorno:**
-   Copiar `.env.example` a `.env` y configurar las credenciales correspondientes:
+   Copiar `.env.example` a `.env` y configurar las credenciales correspondientes. Crear las tablas de Supabase
+   con `scripts/supabase_esquema_completo.sql` en el SQL Editor del proyecto.
    ```bash
    cp .env.example .env
    ```
 
-4. **Iniciar en modo desarrollo:**
+4. **Iniciar en modo desarrollo** (Express en `:3050` y Vite en `:5173` con un solo comando; `npm run dev:api` arranca solo el backend):
    ```bash
    npm run dev
    ```
@@ -102,7 +109,7 @@ En la pantalla pública `/login`, usa **Volver al inicio de sesión** para elegi
 
 Configura `SEC_EDGAR_USER_AGENT` en el backend con el nombre y correo de contacto del equipo. El escáner usa las credenciales de Alpaca Market Data y Webull OpenAPI ya configuradas en el backend. Las cotizaciones de Webull se identifican con el retraso informado por el proveedor.
 
-Para probar el panel localmente, inicia la API con `npm run dev` y el cliente con `npm --prefix client run dev`. Abre el cliente y elige **Local (3050)** en la configuración de acceso. En el dashboard selecciona las fuentes de análisis y pulsa **Consultar ranking por cores**. Los filtros Top y vencimiento se toman de los controles superiores. Al abrir un candidato se muestran los siete diagnósticos y la evidencia disponible.
+Para probar el panel localmente, ejecuta `npm run dev` (arranca la API y el cliente). Abre el enlace que imprime y elige **Local (3050)** en la configuración de acceso. En el dashboard selecciona las fuentes de análisis y pulsa **Consultar ranking por cores**. Los filtros Top y vencimiento se toman de los controles superiores. Al abrir un candidato se muestran los siete diagnósticos y la evidencia disponible.
 
 La consulta de solo lectura usa `POST /api/v2/strategy-screener/run` con el token de la sesión. En Postman está en **Escáner por cores (API v2)** y usa las variables `baseUrlScreener` y `tokenScreener`.
 

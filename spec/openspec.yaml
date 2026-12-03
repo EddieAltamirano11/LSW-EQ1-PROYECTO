@@ -394,6 +394,57 @@ paths:
         '503':
           description: Falla de ejecución en vivo en el broker o túnel desconectado
 
+  /hedging/{broker}/programados:
+    parameters:
+      - in: path
+        name: broker
+        required: true
+        schema: { type: string, enum: [webull, ibkr] }
+        description: Broker cuya cola de Auto-Collars programados se consulta. IBKR envía Put, acciones y Call por separado; Webull, el Put y el combo COVERED_STOCK.
+      - in: header
+        name: x-database-selection
+        schema: { type: string, enum: [mongodb, supabase] }
+    get:
+      tags: [Coberturas]
+      summary: Listar los Auto-Collars programados del usuario para ese broker
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Solicitudes con estado (PENDIENTE, VALIDANDO, ENVIANDO, ACEPTADA, CONCILIAR, REVISAR, VENCIDA o CANCELADA), apertura y referencias por pata }
+        '401': { description: Se requiere sesión }
+        '503': { description: La cola requiere conexión a MongoDB }
+    post:
+      tags: [Coberturas]
+      summary: Programar un Auto-Collar para la próxima sesión regular del broker
+      description: Fija contratos, cuenta, tenencia inicial y costo máximo. Durante la sesión se vuelven a cotizar las patas y solo se envían si siguen dentro del límite autorizado y del poder de compra.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [symbol, putContractSymbol, callContractSymbol, maxTotal, requestId]
+              properties:
+                symbol: { type: string, example: GOOGL }
+                putContractSymbol: { type: string, example: GOOGL270115P00275000 }
+                callContractSymbol: { type: string, example: GOOGL270115C00305000 }
+                maxTotal: { type: number, description: 'Costo neto máximo en USD: acciones + Put − Call, antes de comisiones' }
+                requestId: { type: string, format: uuid, description: Idempotencia; repetir el mismo valor devuelve la misma solicitud }
+      responses:
+        '202': { description: Solicitud registrada como PENDIENTE para la próxima apertura }
+        '400': { description: Datos inválidos o contratos que vencen antes de la sesión }
+        '409': { description: Ya existe una solicitud para esos contratos y sesión, o el identificador corresponde a otra solicitud }
+  /hedging/{broker}/programados/{id}:
+    delete:
+      tags: [Coberturas]
+      summary: Cancelar una solicitud programada que aún no se envía
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { in: path, name: broker, required: true, schema: { type: string, enum: [webull, ibkr] } }
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Cancelada }
+        '409': { description: La solicitud ya no está pendiente de envío }
   /hedging/protective-put:
     post:
       tags: [Coberturas]

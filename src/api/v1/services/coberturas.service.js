@@ -1,6 +1,7 @@
 import boom from '@hapi/boom';
 import { randomUUID } from 'crypto';
 import { getHedgingRepo } from '../repositories/hedging.repository.js';
+import { errorSinAsk } from './horarioMercado.js';
 import { cancelBrokerOrder, createBrokerOrder, getBrokerOrders, getBrokerQuote } from './broker.service.js';
 import {
   contratoCotizadoPorSimbolo, contratoLiquido, contratosListadosCotizados, elegirCollar, horizonteHasta, obtenerCadenaCobertura,
@@ -149,9 +150,9 @@ export function crearCoberturas(dependencias = {}) {
     return { message: `${descripcion} enviada a ${broker}: el broker aceptó ${orders.length} órdenes. El llenado se consulta en el libro de órdenes.`, strategy, orders };
   }
 
-  async function precioAcciones(ticker, broker) {
+  async function precioAcciones(ticker, broker, { ahora, sugerencia } = {}) {
     const cotizacion = await d.cotizar(ticker, broker);
-    if (!(cotizacion?.ask > 0)) throw boom.serverUnavailable(`${broker} no informó el ask de ${ticker}; no se envían órdenes sin una cotización observada.${cotizacion?.quoteDiagnostic ? ` ${cotizacion.quoteDiagnostic}` : ''}`);
+    if (!(cotizacion?.ask > 0)) throw errorSinAsk(broker, ticker, cotizacion, { ahora, sugerencia });
     return cotizacion;
   }
 
@@ -177,7 +178,7 @@ export function crearCoberturas(dependencias = {}) {
     }
     if (!put || put.type !== 'put') throw boom.badRequest('El contrato indicado no es un Put listado.');
     if (!(put.ask > 0)) throw boom.serverUnavailable(`${put.symbol} no tiene un ask observado vigente.`);
-    const cotizacion = comprarAcciones ? await precioAcciones(ticker, broker) : await d.cotizar(ticker, broker);
+    const cotizacion = comprarAcciones ? await precioAcciones(ticker, broker, { ahora: payload.ahora }) : await d.cotizar(ticker, broker);
     const precio = comprarAcciones ? cotizacion.ask : cotizacion.lastPrice;
 
     const patas = [{
@@ -247,7 +248,11 @@ export function crearCoberturas(dependencias = {}) {
     await d.validarPortafolio(params.portfolioId ?? 'PORT-01', dbTarget);
 
     const { put, call } = await collarAEjecutar(ticker, params);
-    const cotizacion = comprarAcciones ? await precioAcciones(ticker, broker) : await d.cotizar(ticker, broker);
+    // Fuera de horario, el Auto-Collar de Webull e IBKR se puede programar para la próxima sesión desde el panel.
+    const sugerencia = !programacion && ['WEBULL', 'IBKR'].includes(broker)
+      ? 'Puedes programar este Auto-Collar para la próxima sesión desde el panel.' : '';
+    const cotizacion = comprarAcciones
+      ? await precioAcciones(ticker, broker, { ahora: params.ahora, sugerencia }) : await d.cotizar(ticker, broker);
     const precio = comprarAcciones ? cotizacion.ask : cotizacion.lastPrice;
 
     const patas = [{

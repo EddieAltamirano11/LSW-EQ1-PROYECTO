@@ -124,6 +124,13 @@ export default function BrokerExecutionModal({ isOpen, onClose, modalData }) {
               <span>{isSuccess ? 'Operación Procesada con Éxito' : 'Aviso / Rechazo del Microservicio o Broker'}</span>
             </div>
             <p>{data?.message || rawError || 'Respuesta procesada correctamente.'}</p>
+            {/* El texto técnico del broker (por ejemplo, los códigos de TWS) queda como detalle desplegable. */}
+            {typeof data?.detail === 'string' && data.detail && (
+              <details className="mt-2">
+                <summary className="cursor-pointer font-semibold">Detalle técnico del broker</summary>
+                <p className="mt-1 break-words font-mono text-[11px]">{data.detail}</p>
+              </details>
+            )}
           </div>
 
           {/* ESTRUCTURA SEGÚN ESTRATEGIA EJECUTADA */}

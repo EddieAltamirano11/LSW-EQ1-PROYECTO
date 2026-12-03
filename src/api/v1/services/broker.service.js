@@ -6,6 +6,7 @@ import { getUnderlyingRepo } from '../repositories/underlying.repository.js';
 import * as WebullService from './webull.service.js';
 import * as IBKRService from './ibkr.service.js';
 import { errorDeBroker, numeroReportado } from './brokerRespuestas.js';
+import { errorSinAsk } from './horarioMercado.js';
 import { FUENTE_CADENA, contratoPublico, horizonteHasta, obtenerCadenaCobertura } from './cadenaOpciones.service.js';
 
 // Órdenes y lecturas fieles al broker: solo se devuelve lo que reporta el broker (null si no lo reporta),
@@ -315,7 +316,7 @@ async function validarBuyingPower(orden, broker) {
     }
     const cotizacion = await leerParaValidar(() => getBrokerQuote(orden.symbol, broker), `la cotización de ${orden.symbol}`);
     if (!(cotizacion.ask > 0)) {
-      throw boom.serverUnavailable(`No se emitió la orden: ${broker} no informó el ask de ${orden.symbol} para estimar la compra a mercado.`);
+      throw errorSinAsk(broker, orden.symbol, cotizacion, { sugerencia: 'Para operar fuera de horario usa una orden limit.' });
     }
     precio = cotizacion.ask;
   }

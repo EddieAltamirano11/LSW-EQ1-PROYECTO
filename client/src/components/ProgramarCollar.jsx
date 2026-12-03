@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 const hora = (fecha) => new Date(fecha).toLocaleString('es-MX', { timeZone: 'America/New_York' });
-export default function ProgramarCollarWebull({ apiBase, token, database, vista }) {
-  const url = apiBase + '/api/v2/hedging/webull/programados';
+const NOMBRES = { WEBULL: 'Webull', IBKR: 'IBKR' };
+// Programa el Auto-Collar para la próxima sesión regular del broker (Webull o IBKR).
+export default function ProgramarCollar({ apiBase, token, database, vista, broker = 'WEBULL' }) {
+  const nombre = NOMBRES[broker] ?? broker;
+  const url = apiBase + '/api/v2/hedging/' + broker.toLowerCase() + '/programados';
   const [total, setTotal] = useState('');
   const [jobs, setJobs] = useState([]);
   const [mensaje, setMensaje] = useState('');
@@ -77,7 +80,7 @@ export default function ProgramarCollarWebull({ apiBase, token, database, vista 
   }
   return (
     <section className="space-y-2 rounded-lg border p-3">
-      <h4 className="font-bold">Programar para la próxima sesión de Webull</h4>
+      <h4 className="font-bold">Programar para la próxima sesión de {nombre}</h4>
       {vista && (
         <form
           className="space-y-2"
@@ -88,8 +91,10 @@ export default function ProgramarCollarWebull({ apiBase, token, database, vista 
         >
           <p>
             Comprar 100 acciones de {vista.symbol} con put {vista.put.contractSymbol} y call{' '}
-            {vista.call.contractSymbol}. Se comprobarán los contratos y las posiciones durante la próxima
-            sesión. La solicitud vence al cierre.
+            {vista.call.contractSymbol}
+            {broker === 'IBKR' ? ' (tres órdenes: put, acciones y call vendida)' : ''}. Se comprobarán los contratos,
+            las cotizaciones y las posiciones durante la próxima sesión regular (9:30–16:00 ET). La solicitud vence
+            al cierre.
           </p>
           <label className="block">
             Costo máximo total en USD (acciones + put − call, antes de comisiones)
@@ -118,7 +123,11 @@ export default function ProgramarCollarWebull({ apiBase, token, database, vista 
           {j.message && <p>{j.message}</p>}
           {j.status === 'CONCILIAR' && (
             <p>
-              Referencias Webull: put {j.ids.HEDGE_FLOOR}, combo {j.ids.COVERED_STOCK}.
+              Referencias en {nombre}:{' '}
+              {Object.entries(j.ids ?? {})
+                .map(([rol, id]) => `${rol} ${id}`)
+                .join(' · ')}
+              .
             </p>
           )}
           {['PENDIENTE', 'VALIDANDO'].includes(j.status) && (

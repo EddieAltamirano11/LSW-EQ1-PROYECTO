@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 
 def cargarPuente(nombre):
@@ -155,6 +155,28 @@ class PruebasCancelacionIbkr(unittest.TestCase):
         resultado, _ = self._cancelar(['Filled'])
         self.assertFalse(resultado['success'])
         self.assertEqual(resultado['status'], 502)
+
+
+class PruebasOrdenRefIbkr(unittest.TestCase):
+    def testElIdentificadorDeLaColaViajaEnOrderRef(self):
+        argumentos = puenteIbkr.main  # el parser real acepta --client_order_id (ver main)
+        self.assertTrue(callable(argumentos))
+        orden = SimpleNamespace(orderId=7, permId=70, orderRef=None, account=None, outsideRth=None, tif=None)
+        operacion = SimpleNamespace(order=orden, orderStatus=SimpleNamespace(status='Submitted'), log=[])
+        conexion = Mock()
+        conexion.isConnected.return_value = True
+        conexion.placeOrder.return_value = operacion
+        conexion.errorEvent = MagicMock()  # admite += como el evento de ib_insync
+        salida = io.StringIO()
+        with patch.object(puenteIbkr, 'get_ib_connection', return_value=conexion), \
+                patch.object(puenteIbkr, 'Stock', create=True), \
+                patch.object(puenteIbkr, 'LimitOrder', create=True, return_value=orden), \
+                contextlib.redirect_stdout(salida):
+            puenteIbkr.cmd_place_order(SimpleNamespace(symbol='AAPL', qty=1, action='BUY', type='LIMIT', price=200.0,
+                                                       instrument_type='EQUITY', client_order_id='abc123'))
+        respuesta = json.loads(salida.getvalue().strip().splitlines()[-1])
+        self.assertEqual(orden.orderRef, 'abc123')
+        self.assertEqual(respuesta['clientOrderId'], 'abc123')
 
 
 if __name__ == '__main__':

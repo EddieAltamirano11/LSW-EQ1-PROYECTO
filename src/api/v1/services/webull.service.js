@@ -16,9 +16,10 @@ const BRIDGE_SCRIPT = path.join(__dirname, '../../../../scripts/webull_desktop_b
  */
 export const runBridge = (command, args = []) => {
   try {
-    const defaultPython = fs.existsSync(path.join(process.cwd(), '.venv/bin/python3'))
-      ? path.join(process.cwd(), '.venv/bin/python3')
-      : (process.platform === 'win32' ? 'python' : 'python3');
+    // Python del entorno virtual del proyecto: .venv/bin en Linux y macOS, .venv\\Scripts en Windows.
+    const enEntorno = [path.join(process.cwd(), '.venv/bin/python3'), path.join(process.cwd(), '.venv', 'Scripts', 'python.exe')]
+      .find((ruta) => fs.existsSync(ruta));
+    const defaultPython = enEntorno ?? (process.platform === 'win32' ? 'python' : 'python3');
     const pythonCmd = process.env.PYTHON_BIN || defaultPython;
     const result = spawnSync(pythonCmd, [BRIDGE_SCRIPT, command, ...args], {
       encoding: 'utf-8',

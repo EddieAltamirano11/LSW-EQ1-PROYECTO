@@ -6,6 +6,7 @@ import {
   procesar,
   programar,
   cancelar,
+  costoTotal,
   validarLimites,
   validarSolicitud,
 } from '../src/api/v1/services/collaresProgramados.js';
@@ -98,3 +99,23 @@ test(
     }
   },
 );
+
+test('IBKR: el costo autorizado suma Put y acciones y resta el Call vendido por separado', () => {
+  const t = Date.now();
+  const patasIbkr = [
+    { orden: { instrumentType: 'OPTION', side: 'buy', limitPrice: 4, qty: 1 } },
+    { orden: { instrumentType: 'EQUITY', side: 'buy', limitPrice: 250, qty: 100 } },
+    { orden: { instrumentType: 'OPTION', side: 'sell', limitPrice: 3.5, qty: 1 } },
+  ];
+  assert.equal(costoTotal(patasIbkr), 400 + 25000 - 350);
+  // Webull: el combo COVERED_STOCK es un débito neto por acción aunque su lado sea sell.
+  assert.equal(costoTotal([{ orden: { instrumentType: 'OPTION', side: 'buy', limitPrice: 4, qty: 1 } },
+    { orden: { instrumentType: 'OPTION', strategy: 'COVERED_STOCK', side: 'sell', limitPrice: 246.5, qty: 1 } }]), 400 + 24650);
+  const job = { ...intent, broker: 'IBKR', maxTotal: 25050, account: 'DU1', initialShares: 300,
+    open: new Date(t - 1000), close: new Date(t + 5000) };
+  const precio = { put: { symbol: intent.putContractSymbol, at: t }, call: { symbol: intent.callContractSymbol, at: t }, patas: patasIbkr };
+  const cuentaIbkr = { accountId: 'DU1', buyingPower: 100000 };
+  validarLimites(job, precio, cuentaIbkr, [{ symbol: 'META', equityQty: 300 }], t);
+  assert.throws(() => validarLimites({ ...job, maxTotal: 25000 }, precio, cuentaIbkr, [{ symbol: 'META', equityQty: 300 }], t), /límite autorizado/);
+  assert.throws(() => validarLimites(job, precio, cuentaIbkr, [{ symbol: 'META', equityQty: 400 }], t), /tenencia/);
+});
