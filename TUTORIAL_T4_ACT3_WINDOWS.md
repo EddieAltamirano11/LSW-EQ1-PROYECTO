@@ -116,7 +116,8 @@ Las tablas se crean en el paso 9.4 con un solo script.
 1. Abre el [dashboard de Alpaca](https://app.alpaca.markets/) y crea tu cuenta. Confirma tu correo (**Verify your email → Confirm Email**) y vuelve a iniciar sesión.
 2. En el selector de cuenta de la parte superior elige tu cuenta **Paper**. Alpaca la crea con fondos simulados.
 3. En la página principal de esa cuenta busca la tarjeta **API Keys** (columna derecha). Comprueba que el endpoint mostrado sea `https://paper-api.alpaca.markets` y pulsa **Generate New Keys**. Copia el **Key ID** y el **Secret Key**: el secreto se muestra una sola vez. [Ubicación de las claves](https://docs.alpaca.markets/us/docs/getting-started-with-alpaca-market-data)
-4. Deja abierta la vista de la cuenta (efectivo y poder de compra) para compararla con la PWA en el paso 11.
+4. En la configuración de esa misma cuenta **Paper** (sección **Configure** / **Options Trading**), verifica que el comercio de opciones (**Options Trading**, nivel 2 o superior para compra de Put y venta de Call cubierto) esté habilitado; sin ese permiso las acciones funcionarán, pero las coberturas con opciones serán rechazadas.
+5. Deja abierta la vista de la cuenta (efectivo y poder de compra) para compararla con la PWA en el paso 11.
 
 Las claves de Alpaca son distintas por entorno: si después ves un error de autenticación, revisa que las generaste estando en la cuenta **Paper**.
 
@@ -190,7 +191,7 @@ Test-NetConnection 127.0.0.1 -Port 7497
 
 ## 9. Descargar y configurar el proyecto (punto de salto)
 
-Si llegaste desde el atajo del paso 1.4, comprueba primero en PowerShell que `node --version` empieza con `v22` y ejecuta una vez el `Set-ExecutionPolicy` del paso 2.3.
+Si llegaste desde el atajo del paso 1.4, comprueba primero en PowerShell que `node --version` sea `v22` o superior, confirma `python --version` (o `py -3.11 --version`) y ejecuta una vez el `Set-ExecutionPolicy` del paso 2.3.
 
 ### 9.1 Descargar e instalar las dependencias
 
@@ -215,6 +216,8 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe scripts\ibkr_desktop_bridge.py --help
 ```
 
+> Si llegaste desde el atajo con otro Python ya instalado (por ejemplo Python 3.12) y `py -3.11` indica que no está instalado, crea el entorno virtual usando `python -m venv .venv` en lugar de `py -3.11 -m venv .venv`.
+
 Los dos últimos comandos deben listar operaciones como `account` y `positions`. El backend encuentra automáticamente `.venv\Scripts\python.exe`; no hace falta activar el entorno.
 
 ### 9.3 Archivo `.env` con tus credenciales
@@ -227,28 +230,43 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 notepad .env
 ```
 
-2. En el Bloc de notas sustituye cada valor entre `<ángulos>` con los datos de la tabla 1.3. Pega el resultado del comando `node -e` en `JWT_SECRET`. Deja como están `PORT=3050`, `HOST=localhost`, `NODE_ENV=development`, `WEBULL_REGION_ID=us`, `WEBULL_ENDPOINT=api.sandbox.webull.com`, `IBKR_TWS_HOST=127.0.0.1` e `IBKR_TWS_PORT=7497`. Guarda el archivo.
+   *(Si ya tenías un `.env` previo en esta carpeta, compáralo con `.env.example` o respáldalo y vuelve a copiar `.env.example` encima para no omitir variables nuevas como `SEC_EDGAR_USER_AGENT`, `WEBULL_ENDPOINT`, `IBKR_TWS_HOST`, `IBKR_TWS_PORT` o `GEMINI_API_KEY`).*
+
+2. En el Bloc de notas sustituye cada valor entre `<ángulos>` con los datos de la tabla 1.3. Pega el resultado del comando `node -e` en `JWT_SECRET`. Deja como están `PORT=3050`, `HOST=localhost`, `API_URL=/api/v1`, `NODE_ENV=development`, `DEFAULT_BROKER=ALPACA`, `ALPACA_BASE_URL=https://paper-api.alpaca.markets`, `ALPACA_DATA_URL=https://data.alpaca.markets/v2`, `WEBULL_REGION_ID=us`, `WEBULL_ENDPOINT=api.sandbox.webull.com`, `IBKR_TWS_HOST=127.0.0.1` e `IBKR_TWS_PORT=7497`. Guarda el archivo.
 
 El resultado debe parecerse a esto (con tus valores):
 
 ```dotenv
+PORT=3050
+HOST=localhost
+API_URL=/api/v1
+NODE_ENV=development
 JWT_SECRET=4f1c...e9
 MONGODB_URI=mongodb+srv://lsw_local:TuClave123@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority
 MONGODB_DB_NAME=fintech_hedging_db
 SUPABASE_URL=https://abcdefghijkl.supabase.co
 SUPABASE_ANON_KEY=sb_publishable_...
+DEFAULT_BROKER=ALPACA
 ALPACA_API_KEY_ID=PK...
 ALPACA_API_SECRET_KEY=...
+ALPACA_BASE_URL=https://paper-api.alpaca.markets
+ALPACA_DATA_URL=https://data.alpaca.markets/v2
 WEBULL_APP_KEY=...
 WEBULL_APP_SECRET=...
+WEBULL_REGION_ID=us
+WEBULL_ENDPOINT=api.sandbox.webull.com
 WEBULL_ACCOUNT_ID=...
+IBKR_TWS_HOST=127.0.0.1
+IBKR_TWS_PORT=7497
 IBKR_ACCOUNT_ID=DU1234567
 IBKR_CLIENT_ID=25
 SEC_EDGAR_USER_AGENT=Nombre Apellido nombre@correo.com
+AI_PROVIDER=gemini
 GEMINI_API_KEY=
+GEMINI_AI_MODEL=gemini-3.1-flash-lite
 ```
 
-> **Importante:** no dejes vacías las variables de IBKR ni `WEBULL_ACCOUNT_ID`. El código conserva valores por defecto del equipo y, sin tus datos, intentaría conectarse a la cuenta y al servidor TWS del equipo en lugar de los tuyos.
+> **Importante:** no dejes vacías `IBKR_TWS_HOST`, `IBKR_TWS_PORT`, `IBKR_ACCOUNT_ID`, `WEBULL_ENDPOINT` ni `WEBULL_ACCOUNT_ID`. El código conserva valores por defecto del equipo y, sin tus datos locales, intentaría conectarse al servidor TWS remoto y a la cuenta del equipo en lugar de los tuyos.
 
 ### 9.4 Crear las tablas de Supabase
 
@@ -284,7 +302,7 @@ Abre ese enlace (Ctrl + clic). Para detener todo, pulsa **Ctrl + C** en la venta
 En la pantalla de acceso:
 
 1. Usuario y contraseña: deja los de demostración (`demo.trader` / `demo1234`) o escribe otros. La PWA usa una sesión propia de demostración, independiente de las cuentas de los brokers.
-2. **Ajustes de Servidor Backend** debe mostrar `http://localhost:3050` (opción **Local (3050)**).
+2. **Ajustes de Servidor Backend** debe mostrar `http://localhost:3050`. Si usaste la aplicación antes en este navegador, puede conservar la URL de Render guardada en `localStorage`; despliega **Ajustes de Servidor Backend** y pulsa **Local (3050)**.
 3. Elige la base (**MongoDB** o **Supabase**) y el broker (**IBKR**, **Alpaca** o **Webull**) y pulsa **Acceder al Dashboard Cuantitativo**. Puedes cambiar ambos después desde el panel **Conexión & Persistencia** del Dashboard o desde **Portafolio**.
 
 La sesión dura 24 horas; al vencer, la aplicación vuelve al inicio de sesión con un aviso.
@@ -303,9 +321,9 @@ Si alguno falla, el mensaje en la tarjeta indica qué broker y qué lectura; con
 
 ### 11.2 Dashboard, ranking y coberturas
 
-1. En **Dashboard** espera a que cargue el ranking de collars. Pulsa el ícono de ojo de un core para ver sus resultados y cómo se calcula.
+1. En **Dashboard**, el panel central muestra inicialmente **Ranking Cuantitativo no Evaluado**. Selecciona las fuentes deseadas en **Cores & Fuentes Cuantitativas** (izquierda) y pulsa **Evaluar Cores Cuantitativos** para generar el ranking. Después, pulsa el ícono de ojo de un core para ver sus resultados, gráficas y cómo se calcula.
 2. En la boleta de la derecha revisa la vista previa del **Auto-Collar** y del **Protective Put**: muestran contratos reales y primas observadas, sin enviar órdenes.
-3. Para enviar órdenes de prueba (cuentas paper), hazlo **en horario regular de mercado**. Fuera de horario Webull rechaza las órdenes, Alpaca no informa ask para compras a mercado e IBKR no entrega bid/ask; en ese caso usa **Programar para la próxima sesión** (Webull e IBKR).
+3. Para enviar órdenes de prueba (cuentas paper), hazlo **en horario regular de mercado**. Fuera de horario Webull rechaza las órdenes, Alpaca no informa ask para compras a mercado e IBKR no entrega bid/ask; en ese caso usa **Programar para la próxima sesión** (Webull e IBKR). Ten en cuenta que la cola de programación guarda las solicitudes en MongoDB (`collares_programados`), por lo que requiere MongoDB Atlas conectado incluso si elegiste Supabase en la sesión.
 
 ### 11.3 Gestión: CRUD en las dos bases y bitácora
 
@@ -337,11 +355,14 @@ npm --prefix client run build
 | `npm run dev` dice que falta `node_modules`, `client/node_modules` o `.env` | Ejecuta los comandos del paso 9.1 o crea el `.env` del paso 9.3. |
 | `[MongoDB] Atlas no respondió` | Tu IP no está autorizada en **Network Access**, la contraseña de `MONGODB_URI` es incorrecta o tiene caracteres especiales sin codificar. |
 | `[Supabase] ... no estan configuradas` o errores *permission denied* | Revisa `SUPABASE_URL` y `SUPABASE_ANON_KEY` y vuelve a ejecutar `scripts\supabase_esquema_completo.sql`. |
-| La PWA abre pero no inicia sesión | En **Ajustes de Servidor Backend** debe estar `http://localhost:3050` y la ventana de `npm run dev` debe seguir abierta. |
+| La PWA abre pero no inicia sesión | En **Ajustes de Servidor Backend** debe estar `http://localhost:3050` (pulsa **Local (3050)** si quedó guardada la URL de Render) y la ventana de `npm run dev` debe seguir abierta. |
+| El Dashboard muestra «Ranking Cuantitativo no Evaluado» | Pulsa **Evaluar Cores Cuantitativos** en el panel **Cores & Fuentes Cuantitativas** de la izquierda. |
 | Portafolio responde 401 | La sesión venció: vuelve a iniciar sesión. |
 | Alpaca rechaza la autenticación | Las claves no son de la cuenta **Paper** o `ALPACA_BASE_URL` no es `https://paper-api.alpaca.markets`. Tras editar `.env`, detén y vuelve a ejecutar `npm run dev`. |
+| Alpaca rechaza órdenes de opciones | Revisa en tu cuenta **Paper** de Alpaca que **Options Trading** (nivel para Put largo y Call cubierto) esté habilitado. |
 | Webull dice que la cuenta no figura en el listado | Las claves no son de **paperTrade** en Developer Console, o `WEBULL_ACCOUNT_ID` no corresponde a esa cuenta de sandbox. |
-| El puente de Python no arranca | Repite el paso 9.2. Si usas otro Python, indica su ruta en `PYTHON_BIN` dentro de `.env`. |
+| El puente de Python no arranca | Repite el paso 9.2 (si usas Python 3.12+, crea el entorno con `python -m venv .venv`). Si usas otro Python, indica su ruta en `PYTHON_BIN` dentro de `.env`. |
+| «La cola de programación requiere conexión a MongoDB» | La programación de Auto-Collars guarda en MongoDB aunque trabajes con Supabase; revisa tu `MONGODB_URI` e IP en Atlas. |
 | IBKR responde 503 | TWS no está abierta en Paper, el puerto no es 7497, la API no está habilitada o `IBKR_ACCOUNT_ID` no es la cuenta abierta. Revisa también que no haya otra conexión usando el mismo `IBKR_CLIENT_ID`. |
 | IBKR rechaza las órdenes | Desactiva **Read-Only API** (paso 7.3). |
 | «Mercado cerrado: IBKR no entrega bid/ask…» | Es el comportamiento esperado fuera de 9:30–16:00 ET. Opera en horario regular o programa el Auto-Collar. |
