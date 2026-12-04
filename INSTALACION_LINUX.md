@@ -1,4 +1,4 @@
-# T4-Actividad 3 · Instalar y ejecutar el proyecto de coberturas en Linux
+# Instalar y ejecutar el proyecto de coberturas en Linux
 
 **Laboratorio de Servicios Web · Equipo 1.** Esta guía parte de un **Ubuntu 22.04 o 24.04 de escritorio** recién instalado (en otras distribuciones cambia solo el gestor de paquetes). Al terminar escribirás `npm run dev` en la carpeta del proyecto, la terminal mostrará el enlace de la aplicación y, al abrirlo, la PWA funcionará con tus propias cuentas de práctica en **Alpaca, Webull e Interactive Brokers**, guardando datos en **MongoDB Atlas** y en **Supabase**.
 
@@ -189,7 +189,19 @@ ss -ltn 'sport = :7497'
 
 Si llegaste desde el atajo del paso 1.4, comprueba primero en una terminal que `node --version` sea `v22` o superior y confirma `python3.11 --version` (o la versión de Python 3 que tengas instalada).
 
-### 9.1 Descargar e instalar las dependencias
+### 9.1 Obtener el proyecto e instalar las dependencias
+
+**Si recibiste el archivo `LSW-EQ1-PROYECTO.zip`** (el ZIP ya trae la carpeta `LSW-EQ1-PROYECTO`):
+
+```bash
+cd ~
+unzip LSW-EQ1-PROYECTO.zip
+cd LSW-EQ1-PROYECTO
+npm ci
+npm --prefix client ci
+```
+
+**Si prefieres clonarlo de GitHub:**
 
 ```bash
 cd ~
@@ -199,7 +211,7 @@ npm ci
 npm --prefix client ci
 ```
 
-Si recibiste el proyecto en ZIP, extráelo, abre una terminal en la carpeta que contiene `package.json`, `client`, `scripts` y `requirements.txt`, y ejecuta desde `npm ci`.
+Todos los comandos siguientes se ejecutan en esa misma carpeta.
 
 ### 9.2 Entorno de Python de los puentes
 
