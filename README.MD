@@ -35,7 +35,7 @@
 ## 🚀 Instalación y Despliegue Local
 
 La guía paso a paso desde un equipo nuevo (programas, MongoDB Atlas, Supabase, Alpaca, Webull y TWS) está en
-[TUTORIAL_T4_ACT3_WINDOWS.md](TUTORIAL_T4_ACT3_WINDOWS.md) y [TUTORIAL_T4_ACT3_LINUX.md](TUTORIAL_T4_ACT3_LINUX.md).
+[INSTALACION_WINDOWS.md](INSTALACION_WINDOWS.md) y [INSTALACION_LINUX.md](INSTALACION_LINUX.md).
 Resumen:
 
 1. **Clonar el repositorio:**
