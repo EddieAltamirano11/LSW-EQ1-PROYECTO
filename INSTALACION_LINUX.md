@@ -189,29 +189,19 @@ ss -ltn 'sport = :7497'
 
 Si llegaste desde el atajo del paso 1.4, comprueba primero en una terminal que `node --version` sea `v22` o superior y confirma `python3.11 --version` (o la versión de Python 3 que tengas instalada).
 
-### 9.1 Obtener el proyecto e instalar las dependencias
+### 9.1 Descargar el proyecto e instalar las dependencias
 
-**Si recibiste el archivo `LSW-EQ1-PROYECTO.zip`** (el ZIP ya trae la carpeta `LSW-EQ1-PROYECTO`):
+Clona el repositorio en tu carpeta personal e instala las dependencias de Node del backend y del cliente:
 
 ```bash
 cd ~
-unzip LSW-EQ1-PROYECTO.zip
-cd LSW-EQ1-PROYECTO
+git clone https://github.com/UltraFIC/fic-lsw-ago-dic-26-inv-e1.git
+cd fic-lsw-ago-dic-26-inv-e1
 npm ci
 npm --prefix client ci
 ```
 
-**Si prefieres clonarlo de GitHub:**
-
-```bash
-cd ~
-git clone https://github.com/EddieAltamirano11/LSW-EQ1-PROYECTO.git
-cd LSW-EQ1-PROYECTO
-npm ci
-npm --prefix client ci
-```
-
-Todos los comandos siguientes se ejecutan en esa misma carpeta.
+Todos los comandos siguientes se ejecutan en esa misma carpeta (`fic-lsw-ago-dic-26-inv-e1`).
 
 ### 9.2 Entorno de Python de los puentes
 

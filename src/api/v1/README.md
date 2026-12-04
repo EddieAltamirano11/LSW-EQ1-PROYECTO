@@ -1,8 +1,7 @@
 # API v1 (versión histórica, congelada)
 
-Esta carpeta conserva el código de la API v1 tal como estaba antes de migrar a v2
-(etiqueta de git `v1-final`, commit `697cc87`). Se mantiene en el repositorio como
-referencia de lo que fue la aplicación.
+Esta carpeta conserva el código de la API v1 tal como estaba antes de migrar a v2.
+Se mantiene en el repositorio como referencia de lo que fue la aplicación.
 
 - **No se ejecuta.** El servidor no importa ningún archivo de `controllers/`, `models/`,
   `repositories/`, `routes/`, `services/` ni `validators/` de esta carpeta.

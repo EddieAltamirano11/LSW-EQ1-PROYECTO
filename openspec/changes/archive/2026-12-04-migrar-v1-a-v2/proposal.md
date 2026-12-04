@@ -10,7 +10,6 @@ La API v2 publica todos los endpoints, pero su código vive en `src/api/v1` y v2
 - `/api/v2` es la versión oficial: documentación (`/api/v2/docs`), contrato (`/api/v2/spec.json`), health y descriptor.
 - `/api/v1/*` se conserva como **alias de compatibilidad**: responde igual que `/api/v2/*` y agrega los encabezados `Deprecation`, `Sunset` y `Link` con la ruta sucesora. No recibe funciones nuevas.
 - El frontend, el contrato OpenAPI, las colecciones Postman, el README, los tutoriales y las pruebas usan `/api/v2`.
-- El estado anterior queda preservado en la etiqueta de git `v1-final`.
 
 ## Capabilities
 

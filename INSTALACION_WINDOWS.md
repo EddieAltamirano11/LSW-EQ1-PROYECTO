@@ -193,31 +193,19 @@ Test-NetConnection 127.0.0.1 -Port 7497
 
 Si llegaste desde el atajo del paso 1.4, comprueba primero en PowerShell que `node --version` sea `v22` o superior, confirma `python --version` (o `py -3.11 --version`) y ejecuta una vez el `Set-ExecutionPolicy` del paso 2.3.
 
-### 9.1 Obtener el proyecto e instalar las dependencias
+### 9.1 Descargar el proyecto e instalar las dependencias
 
-**Si recibiste el archivo `LSW-EQ1-PROYECTO.zip`:**
-
-1. Haz clic derecho sobre el ZIP → **Extraer todo…** y extráelo en una ruta corta, por ejemplo `C:\`. Evita carpetas muy profundas como Descargas dentro de OneDrive: `node_modules` crea rutas largas.
-2. El ZIP ya trae una carpeta `LSW-EQ1-PROYECTO`; si el asistente crea otra con el mismo nombre, entra hasta la que contiene `package.json`, `client`, `scripts` y `requirements.txt`. En el ejemplo queda en `C:\LSW-EQ1-PROYECTO`.
-3. Abre PowerShell en esa carpeta e instala las dependencias:
-
-```powershell
-Set-Location C:\LSW-EQ1-PROYECTO
-npm ci
-npm --prefix client ci
-```
-
-**Si prefieres clonarlo de GitHub:**
+Clona el repositorio en tu carpeta de usuario e instala las dependencias de Node del backend y del cliente:
 
 ```powershell
 Set-Location $env:USERPROFILE
-git clone https://github.com/EddieAltamirano11/LSW-EQ1-PROYECTO.git
-Set-Location .\LSW-EQ1-PROYECTO
+git clone https://github.com/UltraFIC/fic-lsw-ago-dic-26-inv-e1.git
+Set-Location .\fic-lsw-ago-dic-26-inv-e1
 npm ci
 npm --prefix client ci
 ```
 
-Todos los comandos siguientes se ejecutan en esa misma carpeta.
+Todos los comandos siguientes se ejecutan en esa misma carpeta (`fic-lsw-ago-dic-26-inv-e1`).
 
 ### 9.2 Entorno de Python de los puentes
 

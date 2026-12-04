@@ -40,8 +40,8 @@ Resumen:
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone git@github.com:EddieAltamirano11/LSW-EQ1-PROYECTO.git
-   cd LSW-EQ1-PROYECTO
+   git clone https://github.com/UltraFIC/fic-lsw-ago-dic-26-inv-e1.git
+   cd fic-lsw-ago-dic-26-inv-e1
    ```
 
 2. **Instalar dependencias** (backend, cliente y puentes de Python):

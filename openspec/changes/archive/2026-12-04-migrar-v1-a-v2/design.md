@@ -16,10 +16,9 @@
 2. **Mismas subcarpetas.** `controllers`, `models`, `repositories`, `routes`, `services` y `validators` se mueven tal cual; las importaciones relativas entre ellas y hacia `src/config`/`src/middlewares` no cambian de profundidad. Solo se corrigen las importaciones que cruzaban de v2 a v1 y las de `app.js`, `index.js` y las pruebas.
 3. **Un router v2 reutilizable.** `src/api/v2/routes/index.js` exporta una función que construye el router. `app.js` lo monta en `/api/v2` y, mediante `src/api/v1/index.js`, también en `/api/v1` precedido de un middleware que agrega `Deprecation: @<epoch>` (RFC 9745), `Sunset` (RFC 8594, 30 de junio de 2027) y `Link` a la ruta sucesora. El router v1 anterior se retira.
 4. **`API_URL` pasa a `/api/v2`.** La documentación, el contrato y el descriptor raíz usan la versión oficial. `/api/v1/docs` y `/api/v1/spec.json` siguen respondiendo como alias.
-5. **Etiqueta `v1-final`** sobre el último commit antes de la migración, como registro de la app original.
 
 ## Risks / Trade-offs
 
 - **Clientes externos (Postman, profesor, frontend desplegado)** que usan v1: siguen funcionando por el alias; ven los encabezados de obsolescencia.
 - **Importaciones olvidadas**: las detectan las 164 pruebas de backend, el build del cliente y el arranque del servidor.
-- **Rollback**: revertir el commit de la migración restaura la estructura anterior; la etiqueta `v1-final` marca el punto exacto.
+- **Rollback**: revertir el commit de la migración restaura la estructura anterior.

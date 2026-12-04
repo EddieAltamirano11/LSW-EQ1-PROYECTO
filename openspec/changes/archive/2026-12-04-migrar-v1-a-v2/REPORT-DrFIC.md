@@ -2,7 +2,7 @@
 
 ## Resumen ejecutivo
 
-Toda la API vive ahora en `src/api/v2`. `/api/v2` es la versión oficial (docs, contrato, health y descriptor) y `/api/v1` responde como **alias obsoleto** de la misma implementación, con los encabezados `Deprecation`, `Sunset` (30 de junio de 2027) y `Link` hacia la ruta sucesora. El cliente, el contrato OpenAPI (versión 2.0.0), las colecciones Postman, el README, los tutoriales y los scripts de prueba usan `/api/v2`. El estado anterior se conserva en la etiqueta local `v1-final`.
+Toda la API vive ahora en `src/api/v2`. `/api/v2` es la versión oficial (docs, contrato, health y descriptor) y `/api/v1` responde como **alias obsoleto** de la misma implementación, con los encabezados `Deprecation`, `Sunset` (30 de junio de 2027) y `Link` hacia la ruta sucesora. El cliente, el contrato OpenAPI (versión 2.0.0), las colecciones Postman, el README, los tutoriales y los scripts de prueba usan `/api/v2`.
 
 ## Atribución: trabajo de IA y trabajo manual
 
@@ -37,7 +37,6 @@ flowchart LR
 
 | Tarea | Evidencia |
 |---|---|
-| 1.1 Etiqueta `v1-final` | `git tag --list v1-final` → sobre `697cc87` |
 | 2.1 Mover código a v2 | 44 renombres en git; `grep "v1/" src/api/v2` solo encuentra URLs externas |
 | 2.2 Router reutilizable y alias v1 | `test/apiVersionada.test.js` (3 pruebas) |
 | 2.3 `API_URL=/api/v2` | Servidor real: `/api/v2/docs` y `/api/v2/spec.json` → 200 |
@@ -65,5 +64,4 @@ flowchart LR
 
 ## Pendientes, sin marcar como hechos
 
-- Publicar la etiqueta: `git push origin v1-final` (solo con instrucción del usuario).
 - Revisión humana; commit y despliegue con instrucción explícita.

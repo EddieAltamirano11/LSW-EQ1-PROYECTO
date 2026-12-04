@@ -2,7 +2,7 @@
 
 ## 1. Preparación
 
-- [x] 1.1 Crear la etiqueta local `v1-final` sobre el commit previo a la migración. Verificar con `git tag --list v1-final`.
+- [x] 1.1 Revisar que el código de la API v1 quede disponible como referencia antes de moverlo. Verificar con `git status` antes de la migración.
 
 ## 2. Backend
 

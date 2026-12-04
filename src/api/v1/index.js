@@ -1,5 +1,5 @@
 // API v1: alias obsoleto de la API v2. No contiene lógica propia; el código vive en src/api/v2.
-// El estado original de la v1 se conserva en la etiqueta de git `v1-final`.
+// El código original de la v1 se conserva, congelado y sin cargarse, en esta misma carpeta (ver README.md).
 // Encabezados: Deprecation (RFC 9745), Sunset (RFC 8594) y Link con la ruta sucesora en v2.
 
 export const PREFIJO_V1 = '/api/v1';
