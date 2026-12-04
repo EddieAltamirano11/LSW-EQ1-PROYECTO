@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test, mock } from 'node:test';
-import { calculateBlackScholes, calculateImpliedVolatility, simulateF0F2Hedging } from '../src/api/v1/services/quant.service.js';
-import { validateBlackScholesInput } from '../src/api/v1/validators/black-scholes.validator.js';
-import { valuateBlackScholes } from '../src/api/v1/controllers/quant.controller.js';
+import { calculateBlackScholes, calculateImpliedVolatility, simulateF0F2Hedging } from '../src/api/v2/services/quant.service.js';
+import { validateBlackScholesInput } from '../src/api/v2/validators/black-scholes.validator.js';
+import { valuateBlackScholes } from '../src/api/v2/controllers/quant.controller.js';
 
 const input = { spotPrice: 100, strikePrice: 100, timeToExpirationYears: 1, riskFreeRate: 0.05, volatility: 0.2 };
 

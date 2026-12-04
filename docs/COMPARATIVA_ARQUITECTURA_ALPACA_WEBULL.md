@@ -18,17 +18,17 @@ Todas las operaciones que originalmente funcionaban sobre Alpaca Markets ahora c
 
 | Endpoint REST | Método | Función Bursátil | Comportamiento Alpaca | Comportamiento Webull |
 | :--- | :---: | :--- | :--- | :--- |
-| `/api/v1/broker/account` | `GET` | Balance, efectivo y poder de compra | Consulta `v2/account` en Alpaca Paper | Consulta `account_v2.get_account_balance` de la cuenta `DEV4Q8EB` |
-| `/api/v1/broker/quote/:symbol` | `GET` | Cotización en tiempo real | `v2/stocks/:symbol/snapshot?feed=iex` | `dc.market_data.get_snapshot` (Feed oficial L1 en vivo) |
-| `/api/v1/broker/options-chain/:symbol`| `GET` | Cadena de opciones vivas | Algoritmo proxy Black-Scholes sobre spot | `dc.instrument.get_option_contracts` + cotizaciones reales |
-| `/api/v1/broker/positions` | `GET` | Posiciones abiertas en cartera | `v2/positions` | `tc.account_v2.get_account_position(DEV4Q8EB)` |
-| `/api/v1/broker/orders` | `GET` | Historial y órdenes abiertas | `v2/orders?status=all` | `tc.order_v2.get_order_open` + `get_order_history` |
-| `/api/v1/broker/orders` | `POST` | Compra/Venta de Acciones (`EQUITY`) | `POST v2/orders` (simple payload) | `tc.order_v2.place_order` (con validación `preview_order`) |
-| `/api/v1/broker/orders` | `POST` | Compra/Venta de Opciones (`CALL`/`PUT`)| `POST v2/orders` con símbolo OCC | `tc.order_v2.place_option` con estructura multi-leg nativa |
-| `/api/v1/broker/orders/:id` | `DELETE` | Cancelación de orden bursátil | `DELETE v2/orders/:id` | `tc.order_v2.cancel_order` / `cancel_option` |
-| `/api/v1/broker/sync-underlying/:sym` | `POST` | Sincronizar spot en MongoDB / Supabase | Actualiza colección usando spot Alpaca | Actualiza colección usando spot Webull en tiempo real |
-| `/api/v1/hedging/strategies/collar/auto-calibrate` | `POST` | Calibración Zero-Cost Collar | Optimiza primas usando quotes de Alpaca | Optimiza primas usando libro oficial de Webull |
-| `/api/v1/hedging/recommendations/collar` | `GET` | Recomendación cuantitativa | Sugiere strikes con spot Alpaca | Sugiere strikes con spot Webull |
+| `/api/v2/broker/account` | `GET` | Balance, efectivo y poder de compra | Consulta `v2/account` en Alpaca Paper | Consulta `account_v2.get_account_balance` de la cuenta `DEV4Q8EB` |
+| `/api/v2/broker/quote/:symbol` | `GET` | Cotización en tiempo real | `v2/stocks/:symbol/snapshot?feed=iex` | `dc.market_data.get_snapshot` (Feed oficial L1 en vivo) |
+| `/api/v2/broker/options-chain/:symbol`| `GET` | Cadena de opciones vivas | Algoritmo proxy Black-Scholes sobre spot | `dc.instrument.get_option_contracts` + cotizaciones reales |
+| `/api/v2/broker/positions` | `GET` | Posiciones abiertas en cartera | `v2/positions` | `tc.account_v2.get_account_position(DEV4Q8EB)` |
+| `/api/v2/broker/orders` | `GET` | Historial y órdenes abiertas | `v2/orders?status=all` | `tc.order_v2.get_order_open` + `get_order_history` |
+| `/api/v2/broker/orders` | `POST` | Compra/Venta de Acciones (`EQUITY`) | `POST v2/orders` (simple payload) | `tc.order_v2.place_order` (con validación `preview_order`) |
+| `/api/v2/broker/orders` | `POST` | Compra/Venta de Opciones (`CALL`/`PUT`)| `POST v2/orders` con símbolo OCC | `tc.order_v2.place_option` con estructura multi-leg nativa |
+| `/api/v2/broker/orders/:id` | `DELETE` | Cancelación de orden bursátil | `DELETE v2/orders/:id` | `tc.order_v2.cancel_order` / `cancel_option` |
+| `/api/v2/broker/sync-underlying/:sym` | `POST` | Sincronizar spot en MongoDB / Supabase | Actualiza colección usando spot Alpaca | Actualiza colección usando spot Webull en tiempo real |
+| `/api/v2/hedging/strategies/collar/auto-calibrate` | `POST` | Calibración Zero-Cost Collar | Optimiza primas usando quotes de Alpaca | Optimiza primas usando libro oficial de Webull |
+| `/api/v2/hedging/recommendations/collar` | `GET` | Recomendación cuantitativa | Sugiere strikes con spot Alpaca | Sugiere strikes con spot Webull |
 
 ---
 

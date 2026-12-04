@@ -18,7 +18,7 @@ const todos = () => Object.fromEntries(MARKET_BASKET.map((activo, i) => [activo.
 let server;
 let escaner;
 before(async () => {
-  server = await startLoginServer('/api/v1');
+  server = await startLoginServer('/api/v2');
   const app = express();
   // Un escáner nuevo por solicitud: cada prueba ve los precios que define, sin la caché de 60 s de otra prueba.
   app.use('/api/v2/market/scanner', (req, res, next) => crearRutasEscaner(crearEscaner({ cotizar }))(req, res, next));

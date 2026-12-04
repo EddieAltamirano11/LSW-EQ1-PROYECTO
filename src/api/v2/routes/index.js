@@ -1,23 +1,21 @@
 import { Router } from 'express';
-import authRoutes from '../../v1/routes/auth.routes.js';
-import underlyingRoutes from '../../v1/routes/underlying.routes.js';
-import hedgingRoutes from '../../v1/routes/hedging.routes.js';
-import strategyRoutes from '../../v1/routes/strategy.routes.js';
-import analyticsRoutes from '../../v1/routes/analytics.routes.js';
-import quantRoutes from '../../v1/routes/quant.routes.js';
-import brokerRoutes from '../../v1/routes/broker.routes.js';
-import marketRoutes from '../../v1/routes/market.routes.js';
-import docsRoutes from '../../v1/routes/docs.routes.js';
+import authRoutes from './auth.routes.js';
+import underlyingRoutes from './underlying.routes.js';
+import hedgingRoutes from './hedging.routes.js';
+import strategyRoutes from './strategy.routes.js';
+import analyticsRoutes from './analytics.routes.js';
+import quantRoutes from './quant.routes.js';
+import brokerRoutes from './broker.routes.js';
+import marketRoutes from './market.routes.js';
+import docsRoutes from './docs.routes.js';
 import scannerRoutes from './scanner.routes.js';
 import { crudRoutes } from './crud.routes.js';
 
-const routerAPIv2 = (app) => {
+// Construye el router de la API. Es la única implementación: se monta en /api/v2 (versión oficial)
+// y, desde src/api/v1/index.js, en /api/v1 como alias obsoleto.
+export const crearRouterV2 = () => {
   const router = Router();
 
-  // Montar en el prefijo oficial de versión 2
-  app.use('/api/v2', router);
-
-  // Submódulos heredados con soporte v2 nativo
   router.use('/auth', authRoutes);
   router.use('/underlyings', underlyingRoutes);
   router.use('/hedging', hedgingRoutes);
@@ -74,6 +72,13 @@ const routerAPIv2 = (app) => {
     });
   });
 
+  return router;
+};
+
+const routerAPIv2 = (app) => {
+  const router = crearRouterV2();
+  app.use('/api/v2', router);
+  app.use('/docs', docsRoutes);
   return router;
 };
 

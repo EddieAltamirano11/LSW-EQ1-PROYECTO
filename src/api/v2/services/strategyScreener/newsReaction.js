@@ -1,4 +1,4 @@
-import { formatoFechaEste, FUENTE_ALPACA } from '../../../v1/services/cadenaOpciones.service.js';
+import { formatoFechaEste, FUENTE_ALPACA } from '../cadenaOpciones.service.js';
 import { time } from './observations.js';
 import { round } from './technicalCore.js';
 

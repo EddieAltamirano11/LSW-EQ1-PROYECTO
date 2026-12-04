@@ -17,7 +17,7 @@ const expectedCall = {
 };
 
 let server;
-// El prefijo alternativo también verifica que la validación no fija /api/v1.
+// El prefijo alternativo también verifica que la validación no fija /api/v2.
 const apiBase = '/pruebas/v2';
 before(async () => { server = await startLoginServer(apiBase); });
 after(async () => { await server?.close(); });

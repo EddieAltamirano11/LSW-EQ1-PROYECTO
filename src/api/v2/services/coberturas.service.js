@@ -2,7 +2,7 @@ import boom from '@hapi/boom';
 import { randomUUID } from 'crypto';
 import { getHedgingRepo } from '../repositories/hedging.repository.js';
 import { errorSinAsk } from './horarioMercado.js';
-import { cancelBrokerOrder, createBrokerOrder, getBrokerOrders, getBrokerQuote } from './broker.service.js';
+import { cancelBrokerOrder, createBrokerOrder, getBrokerOrders, getBrokerPositions, getBrokerQuote } from './broker.service.js';
 import {
   contratoCotizadoPorSimbolo, contratoLiquido, contratosListadosCotizados, elegirCollar, horizonteHasta, obtenerCadenaCobertura,
   obtenerSpotObservado,
@@ -41,6 +41,9 @@ export function crearCoberturas(dependencias = {}) {
     enviar: createBrokerOrder,
     cancelar: cancelBrokerOrder,
     leerOrdenes: getBrokerOrders,
+    leerPosiciones: getBrokerPositions,
+    esperaCoberturaMs: 30_000,
+    pausa: (ms) => new Promise((listo) => setTimeout(listo, ms)),
     cotizar: getBrokerQuote,
     spot: (simbolo, opciones) => obtenerSpotObservado(simbolo, opciones),
     cadena: (simbolo, opciones) => obtenerCadenaCobertura(simbolo, opciones),
@@ -69,12 +72,35 @@ export function crearCoberturas(dependencias = {}) {
     }
   }
 
+  // Un Call vendido por separado necesita las acciones ya en cartera: algunos brokers (Alpaca) rechazan el Call
+  // como descubierto si la compra de acciones de la misma cobertura sigue pendiente. Se espera a que se llene
+  // o a que la cuenta ya tenga acciones suficientes; si no ocurre a tiempo, la pata falla y se compensa.
+  async function esperarCobertura({ ticker, acciones, legRole }, resultados, broker) {
+    const compra = resultados.find((p) => p.legRole === legRole && p.accepted);
+    const limite = Date.now() + d.esperaCoberturaMs;
+    for (;;) {
+      const [libro, posiciones] = await Promise.all([
+        compra ? d.leerOrdenes('all', broker).catch(() => null) : null,
+        d.leerPosiciones(broker).catch(() => null),
+      ]);
+      const enLibro = libro?.find((o) => String(o.id) === compra.orderId || String(o.clientOrderId ?? '') === compra.orderId);
+      if (enLibro && Number(enLibro.filledQty) >= acciones) return;
+      const enCartera = (posiciones ?? []).filter((p) => p.symbol === ticker).reduce((t, p) => t + (Number(p.equityQty) || 0), 0);
+      if (enCartera >= acciones) return;
+      if (Date.now() >= limite) {
+        throw boom.conflict(`${broker} no confirmó ${acciones} acciones de ${ticker} en cartera a tiempo; no se vende el Call sin cobertura.`);
+      }
+      await d.pausa(1000);
+    }
+  }
+
   // Envía las patas en orden; ante la primera falla se detiene y compensa.
   async function ejecutarPatas(patas, broker) {
     const resultados = [];
     let falla = null;
     for (const pata of patas) {
       try {
+        if (pata.esperaCobertura) await esperarCobertura(pata.esperaCobertura, resultados, broker);
         const respuesta = await d.enviar(pata.orden, broker, pata.clientOrderId);
         resultados.push({ ...pata.info, registro: pata.registro, orderId: String(respuesta.order.id), status: respuesta.order.status ?? null,
           filledQty: respuesta.order.filledQty ?? null, brokerMessage: respuesta.message ?? null, accepted: true, verifiedInBroker: false });
@@ -284,6 +310,7 @@ export function crearCoberturas(dependencias = {}) {
       }
       patas.push({
         info: pataCall,
+        esperaCobertura: { ticker, acciones, legRole: 'UNDERLYING' },
         orden: { broker, symbol: ticker, contractSymbol: call.symbol, instrumentType: 'OPTION', optionType: 'CALL', strategy: 'SINGLE',
           strikePrice: call.strike, expirationDate: call.expiration, qty: contratos, side: 'sell', type: 'limit', limitPrice: call.bid, timeInForce: 'day' },
       });

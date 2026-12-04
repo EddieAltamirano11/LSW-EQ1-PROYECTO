@@ -33,7 +33,7 @@ Ninguna.
 
 ## Impact
 
-- **Endpoints**: `POST` y `DELETE /api/v1|v2/broker/orders`, y `GET .../broker/account`, `positions`, `orders` y `quote/:symbol`.
+- **Endpoints**: `POST` y `DELETE /api/v2/broker/orders`, y `GET .../broker/account`, `positions`, `orders` y `quote/:symbol`.
 - **Compatibilidad**: aparecen `400`, `502` y `503` donde antes había valores por defecto, listas vacías o éxitos, y campos en `null` cuando el broker no los reporta. El panel ya muestra estos errores en el modal y en la tarjeta de portafolio.
 - **Código**: `broker.service.js`, `webull.service.js`, `ibkr.service.js` y `scripts/webull_desktop_bridge.py`.
 - **Evidencia**: implementación asistida por IA (Claude Code), registrada en el `REPORT-DrFIC.md` del change con la distinción entre trabajo de IA y manual.

@@ -4,11 +4,11 @@ import axios from 'axios';
 import config from '../src/config/config.js';
 import {
   elegirCollar, obtenerCadenaCobertura, obtenerCadenaOpciones, obtenerPrecioSubyacente, obtenerSesionBursatil,
-} from '../src/api/v1/services/cadenaOpciones.service.js';
+} from '../src/api/v2/services/cadenaOpciones.service.js';
 import * as marketData from '../src/api/v2/services/strategyScreener/marketData.js';
 import { strategyCore } from '../src/api/v2/services/strategyScreener/optionsCores.js';
-import { getBrokerOptionsChain } from '../src/api/v1/services/broker.service.js';
-import { autoCalibrateAndCreateCollar, recommendOption } from '../src/api/v1/services/hedging.service.js';
+import { getBrokerOptionsChain } from '../src/api/v2/services/broker.service.js';
+import { autoCalibrateAndCreateCollar, recommendOption } from '../src/api/v2/services/hedging.service.js';
 
 // Dobles de prueba sin red: fetch responde por URL con la forma de Alpaca (calendario, velas y contratos)
 // y de Webull (snapshots de opciones). Son datos de prueba, no cotizaciones reales.

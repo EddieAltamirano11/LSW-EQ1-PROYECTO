@@ -1,6 +1,6 @@
 import { available, iso, observation, time, unavailable } from './observations.js';
 import { clamp, round } from './historialTecnico.js';
-import { contratoLiquido, spreadRelativo as spread } from '../../../v1/services/cadenaOpciones.service.js';
+import { contratoLiquido, spreadRelativo as spread } from '../cadenaOpciones.service.js';
 import { strategyCore } from './optionsCores.js';
 
 // Catálogo de estrategias del screener de 3 modos (FREE, BY_STRATEGY, BY_TICKER).

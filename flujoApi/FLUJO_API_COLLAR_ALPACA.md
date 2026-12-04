@@ -2,7 +2,7 @@
 
 ## 1. Visión General de la Operación
 
-Este documento describe con precisión milimétrica la trayectoria de ejecución que sigue el sistema desde que un cliente HTTP invoca el endpoint de calibración automática de coberturas financieras (`POST /api/v1/hedging/auto-collar`), pasando por la capa de middleware, el despachador de brokers, la comunicación directa con **Alpaca Markets Paper Trading API**, la resolución del algoritmo de optimización matemática de costo cero, hasta la persistencia y respuesta final.
+Este documento describe con precisión milimétrica la trayectoria de ejecución que sigue el sistema desde que un cliente HTTP invoca el endpoint de calibración automática de coberturas financieras (`POST /api/v2/hedging/auto-collar`), pasando por la capa de middleware, el despachador de brokers, la comunicación directa con **Alpaca Markets Paper Trading API**, la resolución del algoritmo de optimización matemática de costo cero, hasta la persistencia y respuesta final.
 
 ### Objetivo Cuantitativo del Endpoint
 Estructurar un **Zero-Cost Collar** sobre una posición accionaria existente:
@@ -18,7 +18,7 @@ Estructurar un **Zero-Cost Collar** sobre una posición accionaria existente:
 ```
 [Cliente HTTP / Frontend]
          │
-         │  1. POST /api/v1/hedging/auto-collar
+         │  1. POST /api/v2/hedging/auto-collar
          │     Headers: x-broker-selection: ALPACA, x-database-selection: mongodb
          │     Body: { "symbol": "AAPL", "sharesCount": 100 }
          ▼
@@ -83,11 +83,11 @@ El servidor Express (`src/app.js`) recibe la petición. En la tubería de middle
 2. `databaseContextMiddleware`: Determina si el almacenamiento será en MongoDB Atlas o Supabase (`req.dbTarget`).
 
 ### Paso 2: Despacho en el Controlador
-En `src/api/v1/controllers/hedging.controller.js`:
+En `src/api/v2/controllers/hedging.controller.js`:
 * `autoCalibrateCollar` extrae `symbol`, `sharesCount`, `expirationDate`, `broker: req.broker` y llama a `HedgingService.autoCalibrateAndCreateCollar()`.
 
 ### Paso 3: Consulta del Precio Spot a Alpaca
-En `src/api/v1/services/broker.service.js`:
+En `src/api/v2/services/broker.service.js`:
 * Al detectar `targetBroker === 'ALPACA'`, utiliza la instancia preconfigurada `alpacaDataClient` de Axios (`src/config/broker.config.js`).
 * Realiza una llamada HTTP `GET` a:
   ```http
@@ -123,7 +123,7 @@ El servicio `hedging.service.js` ejecuta el algoritmo de selección:
 
 ### Petición HTTP (`curl`):
 ```bash
-curl -X POST http://localhost:3050/api/v1/hedging/auto-collar \
+curl -X POST http://localhost:3050/api/v2/hedging/auto-collar \
   -H "Content-Type: application/json" \
   -H "x-broker-selection: ALPACA" \
   -H "x-database-selection: mongodb" \
@@ -225,7 +225,7 @@ Por defecto, `auto-collar` actúa como motor de calibración matemática y almac
 
 ### Ejemplo de Petición con Auto-Ejecución:
 ```bash
-curl -X POST http://localhost:3050/api/v1/hedging/auto-collar \
+curl -X POST http://localhost:3050/api/v2/hedging/auto-collar \
   -H "Content-Type: application/json" \
   -H "x-broker-selection: ALPACA" \
   -H "x-database-selection: supabase" \

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: API REST Coberturas Cuantitativas de Opciones (Protective Put & Collar)
-  version: 1.1.0
+  version: 2.0.0
   description: >
     API RESTful con soporte de persistencia políglota dinámica (MongoDB Atlas y Supabase PostgreSQL),
     módulo cuantitativo F0 (Black-Scholes analítico, 5 Griegas, Newton-Raphson), módulo de coberturas
@@ -15,6 +15,11 @@ info:
     a través del script automatizado scripts/build_full_postman_collection.py, garantizando paridad total
     entre la especificación OpenSpec, el código ejecutable y las pruebas de los clientes.
 
+    VERSIONES:
+    /api/v2 es la versión oficial. /api/v1 se conserva como alias obsoleto de la misma implementación:
+    responde igual que v2 y agrega los encabezados Deprecation, Sunset (30 de junio de 2027) y Link con la
+    ruta sucesora. Las capacidades nuevas solo se publican en /api/v2.
+
     POLÍTICA ESTRICTA DE OPERACIÓN BURSÁTIL REAL (CERO SIMULACIÓN):
     El microservicio opera única y exclusivamente con brokers bursátiles reales (Alpaca Markets, Webull OpenAPI
     e Interactive Brokers TWS) y fuentes institucionales (SEC EDGAR). Queda estrictamente prohibida la introducción
@@ -25,10 +30,10 @@ info:
     name: Equipo 1 - Los Eddies (Altamirano Plantillas Eddie David)
     email: ealtamirano@ittepic.edu.mx
 servers:
-  - url: https://consist-overall-leaders-supplement.trycloudflare.com/api/v1
-    description: Túnel Cloudflare Público (Acceso Remoto para Postman y Evaluadores)
-  - url: http://localhost:3050/api/v1
-    description: Servidor Local de Desarrollo
+  - url: http://localhost:3050/api/v2
+    description: Servidor local de desarrollo (npm run dev)
+  - url: https://lsw-eq1-proyecto.onrender.com/api/v2
+    description: Backend desplegado en Render
 
 tags:
   - name: Core
@@ -951,7 +956,7 @@ paths:
                 error: Bad Request
                 message: spotPrice debe ser un número finito.
                 timestamp: '2026-11-06T12:00:00.000Z'
-                path: /api/v1/quant/black-scholes
+                path: /api/v2/quant/black-scholes
                 activeDatabase: mongodb
 
   /quant/implied-volatility:

@@ -91,20 +91,8 @@ export default function LoginView({ onLoginSuccess, loginContext }) {
     } catch (_) {}
 
     try {
-      let result = null;
-
-      // 1. Intentar endpoint oficial v2
-      try {
-        result = await tryLoginEndpoint(`${base}/api/v2/auth/login`);
-      } catch (err) {
-        if (err.isHtml) throw err;
-        // Si falló por red o 404, continuaremos con v1
-      }
-
-      // 2. Fallback a v1 si v2 responde 404 o no respondió
-      if (!result || result.status === 404) {
-        result = await tryLoginEndpoint(`${base}/api/v1/auth/login`);
-      }
+      // La API oficial es v2 (v1 solo se conserva como alias obsoleto en el servidor).
+      const result = await tryLoginEndpoint(`${base}/api/v2/auth/login`);
 
       if (!result.ok) {
         throw new Error(result.data?.message || 'Error al autenticar en el microservicio.');

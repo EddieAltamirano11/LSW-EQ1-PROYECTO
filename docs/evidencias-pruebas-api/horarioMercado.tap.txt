@@ -1,0 +1,20 @@
+TAP version 13
+# Subtest: la sesión regular es de lunes a viernes de 9:30 a 16:00 en Nueva York
+ok 1 - la sesión regular es de lunes a viernes de 9:30 a 16:00 en Nueva York
+  ---
+  duration_ms: 10.482726
+  ...
+# Subtest: sin ask: explica mercado cerrado o datos diferidos y deja el texto de TWS en detail
+ok 2 - sin ask: explica mercado cerrado o datos diferidos y deja el texto de TWS en detail
+  ---
+  duration_ms: 0.64511
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 105.406833

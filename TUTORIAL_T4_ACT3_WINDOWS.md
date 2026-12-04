@@ -232,14 +232,14 @@ notepad .env
 
    *(Si ya tenías un `.env` previo en esta carpeta, compáralo con `.env.example` o respáldalo y vuelve a copiar `.env.example` encima para no omitir variables nuevas como `SEC_EDGAR_USER_AGENT`, `WEBULL_ENDPOINT`, `IBKR_TWS_HOST`, `IBKR_TWS_PORT` o `GEMINI_API_KEY`).*
 
-2. En el Bloc de notas sustituye cada valor entre `<ángulos>` con los datos de la tabla 1.3. Pega el resultado del comando `node -e` en `JWT_SECRET`. Deja como están `PORT=3050`, `HOST=localhost`, `API_URL=/api/v1`, `NODE_ENV=development`, `DEFAULT_BROKER=ALPACA`, `ALPACA_BASE_URL=https://paper-api.alpaca.markets`, `ALPACA_DATA_URL=https://data.alpaca.markets/v2`, `WEBULL_REGION_ID=us`, `WEBULL_ENDPOINT=api.sandbox.webull.com`, `IBKR_TWS_HOST=127.0.0.1` e `IBKR_TWS_PORT=7497`. Guarda el archivo.
+2. En el Bloc de notas sustituye cada valor entre `<ángulos>` con los datos de la tabla 1.3. Pega el resultado del comando `node -e` en `JWT_SECRET`. Deja como están `PORT=3050`, `HOST=localhost`, `API_URL=/api/v2`, `NODE_ENV=development`, `DEFAULT_BROKER=ALPACA`, `ALPACA_BASE_URL=https://paper-api.alpaca.markets`, `ALPACA_DATA_URL=https://data.alpaca.markets/v2`, `WEBULL_REGION_ID=us`, `WEBULL_ENDPOINT=api.sandbox.webull.com`, `IBKR_TWS_HOST=127.0.0.1` e `IBKR_TWS_PORT=7497`. Guarda el archivo.
 
 El resultado debe parecerse a esto (con tus valores):
 
 ```dotenv
 PORT=3050
 HOST=localhost
-API_URL=/api/v1
+API_URL=/api/v2
 NODE_ENV=development
 JWT_SECRET=4f1c...e9
 MONGODB_URI=mongodb+srv://lsw_local:TuClave123@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority

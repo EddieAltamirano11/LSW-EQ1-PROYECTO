@@ -132,8 +132,8 @@ export default function Dashboard({ session, apiBase, onSessionChange, onSignIn 
       };
 
       const [accRes, posRes] = await Promise.all([
-        fetch(`${apiBase}/api/v1/broker/account?broker=${targetBroker}`, { headers }),
-        fetch(`${apiBase}/api/v1/broker/positions?broker=${targetBroker}`, { headers }),
+        fetch(`${apiBase}/api/v2/broker/account?broker=${targetBroker}`, { headers }),
+        fetch(`${apiBase}/api/v2/broker/positions?broker=${targetBroker}`, { headers }),
       ]);
 
       let errorMsg = null;
@@ -430,7 +430,7 @@ export default function Dashboard({ session, apiBase, onSessionChange, onSignIn 
 
   // Función para renovar token ante expiración
   const renewToken = async () => {
-    const response = await fetch(`${apiBase}/api/v1/auth/login`, {
+    const response = await fetch(`${apiBase}/api/v2/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -539,7 +539,7 @@ export default function Dashboard({ session, apiBase, onSessionChange, onSignIn 
 
     try {
       // 1. Obtener cotización real del broker
-      const res = await fetch(`${apiBase}/api/v1/broker/quote/${cleanSym}?broker=${brokerTarget}`, {
+      const res = await fetch(`${apiBase}/api/v2/broker/quote/${cleanSym}?broker=${brokerTarget}`, {
         headers: {
           Authorization: `Bearer ${session?.token}`,
           'x-broker-selection': brokerTarget,
@@ -716,7 +716,7 @@ export default function Dashboard({ session, apiBase, onSessionChange, onSignIn 
         currentToken = await renewToken();
         if (!currentToken) return;
       }
-      const resultado = await enviarUnaVez(`${apiBase}/api/v1/hedging/protective-put`, {
+      const resultado = await enviarUnaVez(`${apiBase}/api/v2/hedging/protective-put`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -773,7 +773,7 @@ export default function Dashboard({ session, apiBase, onSessionChange, onSignIn 
       if (equitySide.toUpperCase() === 'SELL') {
         let livePositions = portfolioPositions;
         try {
-          const checkRes = await fetch(`${apiBase}/api/v1/broker/positions?broker=${brokerTarget}`, {
+          const checkRes = await fetch(`${apiBase}/api/v2/broker/positions?broker=${brokerTarget}`, {
             headers: {
               Authorization: `Bearer ${currentToken}`,
               'x-broker-selection': brokerTarget,
@@ -844,7 +844,7 @@ export default function Dashboard({ session, apiBase, onSessionChange, onSignIn 
         }
       }
 
-      const response = await fetch(`${apiBase}/api/v1/broker/orders?broker=${brokerTarget}`, {
+      const response = await fetch(`${apiBase}/api/v2/broker/orders?broker=${brokerTarget}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

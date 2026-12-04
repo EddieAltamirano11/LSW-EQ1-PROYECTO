@@ -8,7 +8,7 @@ Emitir, cancelar y consultar órdenes, cuentas, posiciones y cotizaciones en Web
 
 ### Requirement: Parámetros completos antes de emitir una orden
 
-`POST /api/v1/broker/orders` (y su equivalente en `/api/v2`), así como toda emisión interna de órdenes, SHALL rechazar con `400`, antes de contactar al broker, una orden que no indique explícitamente:
+`POST /api/v2/broker/orders` (y su alias obsoleto en `/api/v1`), así como toda emisión interna de órdenes, SHALL rechazar con `400`, antes de contactar al broker, una orden que no indique explícitamente:
 
 - símbolo, lado, tipo y una cantidad entera positiva;
 - un precio límite positivo en órdenes `limit`;
@@ -85,7 +85,7 @@ Códigos de error:
 
 ### Requirement: Cancelación confirmada por el broker
 
-`DELETE /api/v1/broker/orders/:id` SHALL responder éxito solo cuando el broker confirme la cancelación. Si el broker la rechaza, SHALL responder `400` con su mensaje; si no responde, `503`.
+`DELETE /api/v2/broker/orders/:id` SHALL responder éxito solo cuando el broker confirme la cancelación. Si el broker la rechaza, SHALL responder `400` con su mensaje; si no responde, `503`.
 
 #### Scenario: Cancelación rechazada
 - **WHEN** Webull rechaza la cancelación de una orden ya ejecutada

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { errorSinAsk, sesionRegularAbierta } from '../src/api/v1/services/horarioMercado.js';
+import { errorSinAsk, sesionRegularAbierta } from '../src/api/v2/services/horarioMercado.js';
 
 const TWS = 'TWS 354: Requested market data is not subscribed. Delayed market data is available.; TWS 10167: Displaying delayed market data.';
 

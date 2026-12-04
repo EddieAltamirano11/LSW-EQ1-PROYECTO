@@ -1,4 +1,4 @@
-import { iniciarProgramador } from './api/v1/services/collaresProgramados.js';
+import { iniciarProgramador } from './api/v2/services/collaresProgramados.js';
 import app from './app.js';
 import config from './config/config.js';
 import { connectMongoDB, getMongoStatus } from './config/mongo.config.js';

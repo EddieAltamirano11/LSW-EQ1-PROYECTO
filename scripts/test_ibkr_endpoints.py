@@ -2,7 +2,7 @@ import requests
 import json
 import time
 
-BASE_URL = "http://localhost:3050/api/v1"
+BASE_URL = "http://localhost:3050/api/v2"
 HEADERS_IBKR = {
     "x-broker-selection": "IBKR",
     "x-database-selection": "supabase",

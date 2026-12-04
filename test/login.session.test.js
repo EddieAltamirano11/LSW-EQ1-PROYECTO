@@ -7,7 +7,7 @@ before(async () => { server = await startLoginServer(); });
 after(async () => { await server?.close(); });
 
 async function login(databaseTarget) {
-  return fetch(`${server.origin}/api/v1/auth/login`, {
+  return fetch(`${server.origin}/api/v2/auth/login`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username: 'demo', password: ' contraseña de prueba ', databaseTarget }),
   });
@@ -24,7 +24,7 @@ for (const database of ['mongodb', 'supabase']) {
     assert.equal(typeof body.token, 'string');
     assert.deepEqual(body.user, { userId: 'usr-demo', username: 'demo', role: 'INVESTOR' });
 
-    const sessionResponse = await fetch(`${server.origin}/api/v1/auth/session`, {
+    const sessionResponse = await fetch(`${server.origin}/api/v2/auth/session`, {
       headers: { Authorization: `Bearer ${body.token}` },
     });
     assert.equal(sessionResponse.status, 200);
@@ -39,7 +39,7 @@ for (const database of ['mongodb', 'supabase']) {
 
 test('los clientes existentes pueden sobrescribir el JWT con un encabezado válido', async () => {
   const body = await (await login('supabase')).json();
-  const response = await fetch(`${server.origin}/api/v1/auth/session`, {
+  const response = await fetch(`${server.origin}/api/v2/auth/session`, {
     headers: { Authorization: `Bearer ${body.token}`, 'x-database-selection': 'mongodb' },
   });
   const session = await response.json();
@@ -49,7 +49,7 @@ test('los clientes existentes pueden sobrescribir el JWT con un encabezado váli
 });
 
 test('conserva MongoDB y el acceso anónimo predeterminados de la API', async () => {
-  const response = await fetch(`${server.origin}/api/v1/auth/session`);
+  const response = await fetch(`${server.origin}/api/v2/auth/session`);
   assert.equal(response.status, 200);
   const session = await response.json();
   assert.equal(session.activeDatabase, 'mongodb');
@@ -57,7 +57,7 @@ test('conserva MongoDB y el acceso anónimo predeterminados de la API', async ()
 });
 
 test('rechaza un Bearer inválido sin devolver un usuario confirmado', async () => {
-  const response = await fetch(`${server.origin}/api/v1/auth/session`, {
+  const response = await fetch(`${server.origin}/api/v2/auth/session`, {
     headers: { Authorization: 'Bearer token-invalido-para-prueba' },
   });
   assert.equal(response.status, 401);

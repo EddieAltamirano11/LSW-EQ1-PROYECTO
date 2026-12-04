@@ -3,32 +3,32 @@ TAP version 13
 # Subtest: la cadena compartida entrega contratos listados con cotización, instante y retraso, y descarta retrasos mayores a 15 minutos
 ok 1 - la cadena compartida entrega contratos listados con cotización, instante y retraso, y descarta retrasos mayores a 15 minutos
   ---
-  duration_ms: 3.528949
+  duration_ms: 3.457966
   ...
 # Subtest: la cobertura responde 503 cuando no hay contratos cotizados o el proveedor no responde
 ok 2 - la cobertura responde 503 cuando no hay contratos cotizados o el proveedor no responde
   ---
-  duration_ms: 1.717362
+  duration_ms: 1.663159
   ...
 # Subtest: GET options-chain entrega la misma cadena real en los tres brokers, sin contratos ajenos a la lista
 ok 3 - GET options-chain entrega la misma cadena real en los tres brokers, sin contratos ajenos a la lista
   ---
-  duration_ms: 1.797724
+  duration_ms: 1.855279
   ...
 # Subtest: la vista previa del Auto-Collar es el collar del Core 004 y no emite órdenes ni guarda
 ok 4 - la vista previa del Auto-Collar es el collar del Core 004 y no emite órdenes ni guarda
   ---
-  duration_ms: 1.785577
+  duration_ms: 1.787235
   ...
 # Subtest: la recomendación de Put devuelve un contrato listado con su ask, instante y fuente
 ok 5 - la recomendación de Put devuelve un contrato listado con su ask, instante y fuente
   ---
-  duration_ms: 0.87099
+  duration_ms: 0.848716
   ...
 # Subtest: la cadena excluye los contratos que Webull no cotiza en lugar de perder todo el lote
 ok 6 - la cadena excluye los contratos que Webull no cotiza en lugar de perder todo el lote
   ---
-  duration_ms: 0.880298
+  duration_ms: 0.866139
   ...
 1..6
 # tests 6
@@ -38,4 +38,4 @@ ok 6 - la cadena excluye los contratos que Webull no cotiza en lugar de perder t
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 238.032632
+# duration_ms 262.906539

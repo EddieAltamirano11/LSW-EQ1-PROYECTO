@@ -3,7 +3,7 @@ import json
 import time
 import sys
 
-BASE_URL = "https://lsw-eq1-proyecto.onrender.com/api/v1"
+BASE_URL = "https://lsw-eq1-proyecto.onrender.com/api/v2"
 
 BROKERS = ["webull", "alpaca", "IBKR"]
 results = []

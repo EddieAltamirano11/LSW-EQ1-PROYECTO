@@ -1,7 +1,7 @@
 import requests
 import json
 
-BASE_URL = "http://localhost:3050/api/v1"
+BASE_URL = "http://localhost:3050/api/v2"
 
 print("=" * 70)
 print("--- TESTEANDO Y CALIBRANDO TUTORIAL WEBULL (NVDA) ---")

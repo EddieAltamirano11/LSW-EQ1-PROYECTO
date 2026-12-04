@@ -25,7 +25,7 @@ Con la cuenta paper real, la validación de tenencia de AAPL en Webull ahora cue
 
 ```mermaid
 flowchart LR
-  C["broker.controller.js<br/>/api/v1|v2/broker/*"] --> S["broker.service.js<br/>validarOrden · tenencia · Buying Power<br/>respuesta fiel"]
+  C["broker.controller.js<br/>/api/v2/broker/*"] --> S["broker.service.js<br/>validarOrden · tenencia · Buying Power<br/>respuesta fiel"]
   H["hedging.service.js<br/>(Auto-Collar, coberturas)"] --> S
   S --> A["Adaptador Alpaca<br/>(axios)"]
   S --> W["webull.service.js"] --> WB["webull_desktop_bridge.py"] --> WAPI[("Webull OpenAPI")]

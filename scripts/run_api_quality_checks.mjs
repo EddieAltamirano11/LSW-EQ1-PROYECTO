@@ -37,7 +37,7 @@ try {
     child.once('message', message => { clearTimeout(timeout); resolve(message); });
   });
   const origin = ready.origin; assert.ok(origin.startsWith('http://127.0.0.1:'));
-  const allowed = new Set(['/', '/api/v1/health', '/api/v1/spec.json', '/api/v1/docs', '/api/v1/auth/login', '/api/v1/auth/session', '/api/v1/quant/black-scholes', '/api/v1/preflight/readiness']);
+  const allowed = new Set(['/', '/api/v2/health', '/api/v2/spec.json', '/api/v2/docs', '/api/v2/auth/login', '/api/v2/auth/session', '/api/v2/quant/black-scholes', '/api/v2/preflight/readiness']);
   const request = async (endpoint, options = {}) => {
     assert.ok(allowed.has(endpoint), `Ruta excluida de la auditoría: ${endpoint}`);
     const started = performance.now();
@@ -52,15 +52,15 @@ try {
     const [message] = await pending; return message;
   };
   const smoke = [];
-  for (const endpoint of ['/api/v1/health', '/api/v1/spec.json', '/api/v1/docs']) {
+  for (const endpoint of ['/api/v2/health', '/api/v2/spec.json', '/api/v2/docs']) {
     const result = await request(endpoint);
     const contentValid = endpoint.endsWith('/health') ? result.body.status === 'UP' : endpoint.endsWith('spec.json') ? result.body.openapi === '3.0.3' : result.headers['content-type']?.includes('text/html');
     smoke.push({ endpoint, status: result.status, elapsedMs: result.elapsedMs, passed: result.status === 200 && contentValid });
   }
-  const quote = await request('/api/v1/quant/black-scholes', quoteOptions);
-  smoke.push({ endpoint: '/api/v1/quant/black-scholes', status: quote.status, elapsedMs: quote.elapsedMs, passed: quote.status === 200 && quote.body.theoreticalPrice === 5.7858, response: quote.body });
+  const quote = await request('/api/v2/quant/black-scholes', quoteOptions);
+  smoke.push({ endpoint: '/api/v2/quant/black-scholes', status: quote.status, elapsedMs: quote.elapsedMs, passed: quote.status === 200 && quote.body.theoreticalPrice === 5.7858, response: quote.body });
 
-  for (let i = 0; i < 20; i++) await request('/api/v1/quant/black-scholes', quoteOptions);
+  for (let i = 0; i < 20; i++) await request('/api/v2/quant/black-scholes', quoteOptions);
   const load = [];
   for (const [concurrency, requests] of [[1, 40], [5, 100], [20, 400], [50, 500], [100, 1000]]) {
     const before = await snapshot(); const latencies = []; let errors = 0; let next = 0;
@@ -68,7 +68,7 @@ try {
     await Promise.all(Array.from({ length: concurrency }, async () => {
       while (next++ < requests) {
         const began = performance.now();
-        try { const result = await request('/api/v1/quant/black-scholes', quoteOptions); if (result.status !== 200 || result.body.theoreticalPrice !== 5.7858) errors++; }
+        try { const result = await request('/api/v2/quant/black-scholes', quoteOptions); if (result.status !== 200 || result.body.theoreticalPrice !== 5.7858) errors++; }
         catch { errors++; }
         latencies.push(performance.now() - began);
       }
@@ -83,10 +83,10 @@ try {
   const synthetic = [];
   for (let cycle = 1; cycle <= 5; cycle++) {
     const began = performance.now();
-    const health = await request('/api/v1/health');
-    const login = await request('/api/v1/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'synthetic', password: 'local-only', databaseTarget: 'supabase' }) });
-    const session = await request('/api/v1/auth/session', { headers: { Authorization: `Bearer ${login.body.token}` } });
-    const calculation = await request('/api/v1/quant/black-scholes', quoteOptions);
+    const health = await request('/api/v2/health');
+    const login = await request('/api/v2/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'synthetic', password: 'local-only', databaseTarget: 'supabase' }) });
+    const session = await request('/api/v2/auth/session', { headers: { Authorization: `Bearer ${login.body.token}` } });
+    const calculation = await request('/api/v2/quant/black-scholes', quoteOptions);
     const resource = await snapshot();
     const sample = { cycle, timestamp: new Date().toISOString(), healthStatus: health.status, sessionStatus: session.status, calculationStatus: calculation.status, activeDatabase: session.body.activeDatabase, elapsedMs: performance.now() - began, uptimeSeconds: health.body.uptime, rssMiB: resource.memory.rss / 1048576, passed: health.status === 200 && session.status === 200 && session.body.activeDatabase === 'supabase' && calculation.body.theoreticalPrice === 5.7858 };
     synthetic.push(sample);
@@ -94,10 +94,10 @@ try {
   }
 
   // Son observaciones de seguridad y monitoreo, no pruebas que oculten defectos.
-  const anonymous = await request('/api/v1/auth/session');
-  const demoLogin = await request('/api/v1/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'cuenta-inexistente-audit', password: 'cualquier-valor', databaseTarget: 'mongodb' }) });
+  const anonymous = await request('/api/v2/auth/session');
+  const demoLogin = await request('/api/v2/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: 'cuenta-inexistente-audit', password: 'cualquier-valor', databaseTarget: 'mongodb' }) });
   const descriptor = await request('/');
-  const readiness = await request('/api/v1/preflight/readiness');
+  const readiness = await request('/api/v2/preflight/readiness');
   const findings = [
     { id: 'H01', category: 'Seguridad', observation: 'La sesión anónima devuelve AUTHENTICATED', status: anonymous.status, evidence: anonymous.body, confirmed: anonymous.status === 200 && anonymous.body.status === 'AUTHENTICATED' && anonymous.body.user?.role === 'ANONYMOUS' },
     { id: 'H02', category: 'Seguridad', observation: 'El login de demostración acepta credenciales arbitrarias no vacías', status: demoLogin.status, evidence: { tokenIssued: typeof demoLogin.body.token === 'string', activeDatabase: demoLogin.body.activeDatabase }, confirmed: demoLogin.status === 200 && typeof demoLogin.body.token === 'string' },
@@ -106,8 +106,8 @@ try {
     { id: 'H05', category: 'Seguridad', observation: 'CORS permite cualquier origen', status: quote.status, evidence: { allowOrigin: quote.headers['access-control-allow-origin'] }, confirmed: quote.headers['access-control-allow-origin'] === '*' },
     { id: 'H06', category: 'Analítica', observation: 'No se observó limitación de tasa en la carga local de Black Scholes', evidence: { requests: load.reduce((sum, item) => sum + item.requests, 0), errors: load.reduce((sum, item) => sum + item.errors, 0), sourceReview: 'No existe middleware de rate limiting en src/app.js ni dependencia en package.json' }, confirmed: load.every(item => item.errors === 0) },
   ];
-  const sourceFiles = ['src/app.js', 'src/api/v1/routes/index.js', 'src/middlewares/auth.middleware.js', 'src/middlewares/databaseContext.middleware.js', 'src/api/v1/services/auth.service.js', 'src/api/v1/services/quant.service.js', ...testFiles.map(file => `test/${file}`)];
-  report = { startedAt, finishedAt: new Date().toISOString(), environment: { node: process.version, platform: os.platform(), release: os.release(), architecture: os.arch(), cpuModel: os.cpus()[0]?.model, logicalCpus: os.cpus().length, systemMemoryGiB: os.totalmem() / 1073741824, target: origin, apiBase: '/api/v1', mode: 'local sin conexiones a bases ni operaciones bursátiles' }, suites, totals: { passed: suites.reduce((sum, suite) => sum + suite.passed, 0), failed: suites.reduce((sum, suite) => sum + suite.failed, 0) }, smoke, load, synthetic, findings, sourceHashes: Object.fromEntries(sourceFiles.map(file => [file, createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex')])) };
+  const sourceFiles = ['src/app.js', 'src/api/v2/routes/index.js', 'src/middlewares/auth.middleware.js', 'src/middlewares/databaseContext.middleware.js', 'src/api/v2/services/auth.service.js', 'src/api/v2/services/quant.service.js', ...testFiles.map(file => `test/${file}`)];
+  report = { startedAt, finishedAt: new Date().toISOString(), environment: { node: process.version, platform: os.platform(), release: os.release(), architecture: os.arch(), cpuModel: os.cpus()[0]?.model, logicalCpus: os.cpus().length, systemMemoryGiB: os.totalmem() / 1073741824, target: origin, apiBase: '/api/v2', mode: 'local sin conexiones a bases ni operaciones bursátiles' }, suites, totals: { passed: suites.reduce((sum, suite) => sum + suite.passed, 0), failed: suites.reduce((sum, suite) => sum + suite.failed, 0) }, smoke, load, synthetic, findings, sourceHashes: Object.fromEntries(sourceFiles.map(file => [file, createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex')])) };
   fs.writeFileSync(path.join(output, 'resultados.json'), JSON.stringify(report, null, 2));
 } finally {
   child.send?.('close');

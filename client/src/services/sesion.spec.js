@@ -20,9 +20,9 @@ describe('vigencia de la sesión', () => {
   it('solo un 401 con token hacia el backend de la sesión cierra la sesión', () => {
     const base = 'http://localhost:3050';
     const conToken = { headers: { Authorization: 'Bearer abc' } };
-    expect(esRechazoDeSesion(`${base}/api/v1/broker/account`, conToken, 401, base)).toBe(true);
-    expect(esRechazoDeSesion(`${base}/api/v1/broker/account`, conToken, 503, base)).toBe(false);
-    expect(esRechazoDeSesion(`${base}/api/v1/auth/login`, { headers: {} }, 401, base)).toBe(false);
+    expect(esRechazoDeSesion(`${base}/api/v2/broker/account`, conToken, 401, base)).toBe(true);
+    expect(esRechazoDeSesion(`${base}/api/v2/broker/account`, conToken, 503, base)).toBe(false);
+    expect(esRechazoDeSesion(`${base}/api/v2/auth/login`, { headers: {} }, 401, base)).toBe(false);
     expect(esRechazoDeSesion('https://otro.example/api', conToken, 401, base)).toBe(false);
   });
 });

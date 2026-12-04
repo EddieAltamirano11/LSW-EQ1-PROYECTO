@@ -1,6 +1,6 @@
 import boom from '@hapi/boom';
-import { standardNormalCDF, calculateBlackScholes } from '../../v1/services/quant.service.js';
-import * as BrokerService from '../../v1/services/broker.service.js';
+import { standardNormalCDF, calculateBlackScholes } from './quant.service.js';
+import * as BrokerService from './broker.service.js';
 import config from '../../../config/config.js';
 
 // Canasta institucional de alta liquidez en acciones y ETFs del S&P 500 y Nasdaq-100

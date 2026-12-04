@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import config from '../src/config/config.js';
-import HedgingStrategy from '../src/api/v1/models/HedgingStrategy.model.js';
+import HedgingStrategy from '../src/api/v2/models/HedgingStrategy.model.js';
 
 async function migrate() {
   console.log('Conectando a MongoDB Atlas...');

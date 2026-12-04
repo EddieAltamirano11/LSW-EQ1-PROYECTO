@@ -3,52 +3,52 @@ TAP version 13
 # Subtest: una orden incompleta se rechaza con 400 antes de contactar al broker
 ok 1 - una orden incompleta se rechaza con 400 antes de contactar al broker
   ---
-  duration_ms: 2.039283
+  duration_ms: 2.018258
   ...
 # Subtest: una compra de mercado se envía sin precio límite y valida el Buying Power con el ask observado
 ok 2 - una compra de mercado se envía sin precio límite y valida el Buying Power con el ask observado
   ---
-  duration_ms: 2.577371
+  duration_ms: 2.760858
   ...
 # Subtest: sin cuenta legible no se emite la compra
 ok 3 - sin cuenta legible no se emite la compra
   ---
-  duration_ms: 0.446996
+  duration_ms: 0.487508
   ...
 # Subtest: la venta de acciones cuenta solo acciones y responde 503 si no puede leer posiciones
 ok 4 - la venta de acciones cuenta solo acciones y responde 503 si no puede leer posiciones
   ---
-  duration_ms: 2.28371
+  duration_ms: 2.49374
   ...
 # Subtest: la emisión responde con el identificador y los datos del broker, sin inventar llenados
 ok 5 - la emisión responde con el identificador y los datos del broker, sin inventar llenados
   ---
-  duration_ms: 3.3676
+  duration_ms: 3.388834
   ...
 # Subtest: Alpaca: estado y llenado del broker, rechazo 400, respuesta sin id 502 y sin conexión 503
 ok 6 - Alpaca: estado y llenado del broker, rechazo 400, respuesta sin id 502 y sin conexión 503
   ---
-  duration_ms: 0.600801
+  duration_ms: 0.583449
   ...
 # Subtest: la cancelación solo es exitosa si el broker la confirma
 ok 7 - la cancelación solo es exitosa si el broker la confirma
   ---
-  duration_ms: 1.32152
+  duration_ms: 1.322866
   ...
 # Subtest: IBKR distingue la cancelación confirmada de la que TWS aún procesa (PendingCancel)
 ok 8 - IBKR distingue la cancelación confirmada de la que TWS aún procesa (PendingCancel)
   ---
-  duration_ms: 1.0381
+  duration_ms: 1.017338
   ...
 # Subtest: las lecturas no inventan saldos, precios ni listas vacías
 ok 9 - las lecturas no inventan saldos, precios ni listas vacías
   ---
-  duration_ms: 1.628731
+  duration_ms: 1.689694
   ...
 # Subtest: IBKR informa el tipo de instrumento y no usa el costo promedio como precio actual
 ok 10 - IBKR informa el tipo de instrumento y no usa el costo promedio como precio actual
   ---
-  duration_ms: 0.599802
+  duration_ms: 0.602937
   ...
 1..10
 # tests 10
@@ -58,4 +58,4 @@ ok 10 - IBKR informa el tipo de instrumento y no usa el costo promedio como prec
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 256.43545
+# duration_ms 242.016347

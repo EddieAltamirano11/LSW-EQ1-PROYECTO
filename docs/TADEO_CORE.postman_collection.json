@@ -86,7 +86,7 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/api/v1/auth/login",
+            "url": "{{baseUrl}}/api/v2/auth/login",
             "description": "Opcional. La autenticación es declarativa: los endpoints de legs funcionan sin token. Si ejecutas este request, el token queda en la variable bearerToken."
           },
           "response": []
@@ -120,7 +120,7 @@
                 "value": "{{databaseTarget}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/hedging-strategies",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies",
             "description": "Toma la primera estrategia y guarda su id en la variable strategyId. Si no hay datos, cambia de BD o crea una estrategia."
           },
           "response": []
@@ -135,7 +135,7 @@
                 "value": "{{databaseTarget}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}",
             "description": "Muestra el documento completo: underlying, legs[] y financialMetrics."
           },
           "response": []
@@ -175,7 +175,7 @@
                 "value": "{{databaseTarget}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/legs",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/legs",
             "description": "Devuelve el arreglo embebido legs. Si el legId actual no existe, lo corrige al primero."
           },
           "response": []
@@ -190,7 +190,7 @@
                 "value": "{{databaseTarget}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/legs/{{legId}}",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/legs/{{legId}}",
             "description": "Consulta una pata por legId. Si da 404, ejecuta 01.1 para refrescar la variable."
           },
           "response": []
@@ -233,7 +233,7 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/legs",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/legs",
             "description": "No envía legId: el servidor lo genera y el script lo captura en la variable legId. Ideal para demostrar la normalización."
           },
           "response": []
@@ -261,7 +261,7 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/legs/{{legId}}",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/legs/{{legId}}",
             "description": "Actualiza strike, prima y delta de la pata creada en 01.3."
           },
           "response": []
@@ -276,7 +276,7 @@
                 "value": "{{databaseTarget}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/legs/{{legId}}",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/legs/{{legId}}",
             "description": "Devuelve deletedLegId y remainingCount. Úsalo al final para limpiar la pata de prueba."
           },
           "response": []
@@ -304,7 +304,7 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/legs/batch",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/legs/batch",
             "description": "Body = arreglo crudo bajo /hedging. NO uses {legs: []} en esta ruta; solo /strategies lo acepta."
           },
           "response": []
@@ -324,7 +324,7 @@
                 "value": "{{databaseTarget}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/financial-metrics",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/financial-metrics",
             "description": "Devuelve netDebitCredit, breakevenPrice, floorProtectionPrice, maxLossTotalUSD y netDelta."
           },
           "response": []
@@ -352,7 +352,7 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/financial-metrics/recalculate",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/financial-metrics/recalculate",
             "description": "Recalcula crédito neto, piso y delta desde las patas persistidas. IMPORTANTE: currentSpotPrice se acepta, pero el código actual no reprecía con Black-Scholes; no lo vendas como reprecio."
           },
           "response": []
@@ -382,7 +382,7 @@
                 "value": "{{databaseTarget}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/payoff-matrix?steps={{steps}}&rangePct={{rangePct}}",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/payoff-matrix?steps={{steps}}&rangePct={{rangePct}}",
             "description": "steps=25 produce 26 puntos (25 intervalos, extremos inclusivos). rangePct=0.20 significa ±20 % del spot de entrada."
           },
           "response": []
@@ -402,7 +402,7 @@
                 "value": "{{databaseTarget}}"
               }
             ],
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/underlying",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/underlying",
             "description": "Demuestra que underlying también es un subdocumento embebido."
           },
           "response": []
@@ -430,7 +430,7 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/underlying",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/underlying",
             "description": "Opcional. Cambia el spot de entrada y la cantidad de acciones."
           },
           "response": []
@@ -458,7 +458,7 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/api/v1/hedging-strategies/{{strategyId}}/status",
+            "url": "{{baseUrl}}/api/v2/hedging-strategies/{{strategyId}}/status",
             "description": "Valores válidos en Mongoose: ACTIVE, CLOSED, EXPIRED. No existe PENDING."
           },
           "response": []

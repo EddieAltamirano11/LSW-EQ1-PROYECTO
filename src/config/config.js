@@ -4,7 +4,7 @@ dotenv.config();
 const config = {
   HOST: process.env.HOST || 'localhost',
   PORT: Number(process.env.PORT || 3050),
-  API_URL: process.env.API_URL || '/api/v1',
+  API_URL: process.env.API_URL || '/api/v2',
   NODE_ENV: process.env.NODE_ENV || 'development',
   JWT_SECRET: process.env.JWT_SECRET || 'los_eddies_default_jwt_secret',
   

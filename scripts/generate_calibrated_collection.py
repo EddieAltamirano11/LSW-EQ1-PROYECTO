@@ -4,7 +4,7 @@ TUNNEL_URL = "https://consist-overall-leaders-supplement.trycloudflare.com"
 HOST_PARTS = ["consist-overall-leaders-supplement", "trycloudflare", "com"]
 
 def make_url(path, query=None):
-    raw = f"{TUNNEL_URL}/api/v1/{path}"
+    raw = f"{TUNNEL_URL}/api/v2/{path}"
     if query:
         q_str = "&".join(f"{q['key']}={q['value']}" for q in query)
         raw += f"?{q_str}"
@@ -13,7 +13,7 @@ def make_url(path, query=None):
         "raw": raw,
         "protocol": "https",
         "host": HOST_PARTS,
-        "path": ["api", "v1"] + path.split("/")
+        "path": ["api", "v2"] + path.split("/")
     }
     if query:
         url_obj["query"] = query
@@ -36,11 +36,11 @@ collection = {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:3020/api/v1/prod-serv",
+              "raw": "http://localhost:3020/api/v2/prod-serv",
               "protocol": "http",
               "host": ["localhost"],
               "port": "3020",
-              "path": ["api", "v1", "prod-serv"]
+              "path": ["api", "v2", "prod-serv"]
             }
           },
           "response": []

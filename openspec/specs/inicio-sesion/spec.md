@@ -55,7 +55,7 @@ La pantalla SHALL consumir `POST <API_URL>/auth/login` en el mismo origen con un
 - **THEN** se solicita el login con `databaseTarget: "supabase"` y no se exige que exista una cuenta almacenada
 
 #### Scenario: Prefijo de API diferente
-- **WHEN** el servidor utiliza un `API_URL` diferente de `/api/v1`
+- **WHEN** el servidor utiliza un `API_URL` diferente de `/api/v2`
 - **THEN** el formulario envía las solicitudes de autenticación a ese prefijo sin requerir cambios en los archivos del navegador
 
 ### Requirement: Confirmación de sesión y base seleccionada

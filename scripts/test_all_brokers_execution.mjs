@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = 'http://[::1]:3050/api/v1';
+const API_BASE = 'http://[::1]:3050/api/v2';
 
 async function run() {
   console.log('========================================================');

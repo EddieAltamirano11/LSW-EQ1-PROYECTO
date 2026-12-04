@@ -1,5 +1,5 @@
 // Servidor exclusivo de la auditoría local. No ejecuta src/index.js ni conecta BD.
-process.env.API_URL = '/api/v1';
+process.env.API_URL = '/api/v2';
 process.env.JWT_SECRET = 'api-quality-local-tests-only';
 const { default: app } = await import('../../src/app.js');
 const server = app.listen(0, '127.0.0.1', () => {

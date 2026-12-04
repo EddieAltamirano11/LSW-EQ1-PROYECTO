@@ -6,11 +6,11 @@ import axios from 'axios';
 import jwt from 'jsonwebtoken';
 import config from '../src/config/config.js';
 import { startLoginServer } from './helpers/login-server.js';
-import { getBrokerAccount, getBrokerPositions } from '../src/api/v1/services/broker.service.js';
+import { getBrokerAccount, getBrokerPositions } from '../src/api/v2/services/broker.service.js';
 import {
   consultarCuentaConfirmada,
   consultarPosicionesConfirmadas,
-} from '../src/api/v1/services/portafolio.service.js';
+} from '../src/api/v2/services/portafolio.service.js';
 
 function simularAlpaca(prueba, responder) {
   const configuracionOriginal = { ...config };
@@ -164,7 +164,7 @@ test('Las rutas de cuenta y posiciones exponen el modo estricto en v1 y v2', asy
   const autorizacion = { Authorization: `Bearer ${tokenSesion}` };
   const encabezados = { ...autorizacion, 'x-broker-selection': 'ALPACA' };
   const urlCuenta = `${servidor.origin}/api/v2/broker/account?strict=true`;
-  const urlPosiciones = `${servidor.origin}/api/v1/broker/positions?strict=true`;
+  const urlPosiciones = `${servidor.origin}/api/v2/broker/positions?strict=true`;
 
   assert.equal((await fetch(urlCuenta)).status, 401);
   assert.equal((await fetch(urlPosiciones, {

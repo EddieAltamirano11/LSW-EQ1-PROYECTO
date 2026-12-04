@@ -1,0 +1,36 @@
+TAP version 13
+# ⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715
+# Subtest: la bitácora acumula pasos y se cierra con OK o FAIL
+ok 1 - la bitácora acumula pasos y se cierra con OK o FAIL
+  ---
+  duration_ms: 0.827195
+  ...
+# Subtest: un solo endpoint resuelve el CRUD de subyacentes por ProcessType y registra cada proceso
+ok 2 - un solo endpoint resuelve el CRUD de subyacentes por ProcessType y registra cada proceso
+  ---
+  duration_ms: 27.835013
+  ...
+# Subtest: los errores de validación y de proceso quedan en la bitácora con su mensaje para el usuario
+ok 3 - los errores de validación y de proceso quedan en la bitácora con su mensaje para el usuario
+  ---
+  duration_ms: 13.837605
+  ...
+# Subtest: coberturas valida los cambios permitidos y elimina varias en un solo proceso
+ok 4 - coberturas valida los cambios permitidos y elimina varias en un solo proceso
+  ---
+  duration_ms: 11.279225
+  ...
+# Subtest: la consulta de la bitácora no se registra a sí misma
+ok 5 - la consulta de la bitácora no se registra a sí misma
+  ---
+  duration_ms: 7.730852
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 362.781004

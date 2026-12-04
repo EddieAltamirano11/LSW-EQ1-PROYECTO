@@ -179,5 +179,27 @@ class PruebasOrdenRefIbkr(unittest.TestCase):
         self.assertEqual(respuesta['clientOrderId'], 'abc123')
 
 
+class PruebasCantidadesOrdenIbkr(unittest.TestCase):
+    def _trade(self, total, llenas_orden, estado, llenas_estado, ejecuciones):
+        fills = [SimpleNamespace(execution=SimpleNamespace(shares=s, price=p)) for s, p in ejecuciones]
+        return SimpleNamespace(
+            order=SimpleNamespace(totalQuantity=total, filledQuantity=llenas_orden),
+            orderStatus=SimpleNamespace(status=estado, filled=llenas_estado, remaining=0.0, avgFillPrice=0.0),
+            fills=fills)
+
+    def testOrdenCompletadaUsaLoEjecutadoNoCeros(self):
+        # TWS deja totalQuantity, filled y avgFillPrice en 0 en órdenes completadas de otra sesión.
+        cantidades = puenteIbkr.cantidades_de_orden(self._trade(0.0, 100.0, 'Filled', 0.0, [(60, 347.0), (40, 347.3)]))
+        self.assertEqual(cantidades['qty'], 100.0)
+        self.assertEqual(cantidades['filled'], 100.0)
+        self.assertEqual(cantidades['remaining'], 0.0)
+        self.assertAlmostEqual(cantidades['avgFillPrice'], 347.12)
+
+    def testSinDatoDeEjecucionNoInventaCero(self):
+        cantidades = puenteIbkr.cantidades_de_orden(self._trade(0.0, None, 'Cancelled', 0.0, []))
+        self.assertIsNone(cantidades['filled'])
+        self.assertIsNone(cantidades['avgFillPrice'])
+
+
 if __name__ == '__main__':
     unittest.main()

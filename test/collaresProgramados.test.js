@@ -9,7 +9,7 @@ import {
   costoTotal,
   validarLimites,
   validarSolicitud,
-} from '../src/api/v1/services/collaresProgramados.js';
+} from '../src/api/v2/services/collaresProgramados.js';
 
 const intent = {
   symbol: 'META',

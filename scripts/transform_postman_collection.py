@@ -17,7 +17,7 @@ raw_json = """{
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:3020/api/v1/prod-serv",
+              "raw": "http://localhost:3020/api/v2/prod-serv",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -72,7 +72,7 @@ raw_json = """{
                   }
                 ],
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/broker/quote/NVDA",
+                  "raw": "http://localhost:3050/api/v2/broker/quote/NVDA",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -100,7 +100,7 @@ raw_json = """{
                   }
                 ],
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/broker/options-chain/NVDA?expiration=2026-10-16",
+                  "raw": "http://localhost:3050/api/v2/broker/options-chain/NVDA?expiration=2026-10-16",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -134,7 +134,7 @@ raw_json = """{
                   }
                 ],
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/hedging/recommend-option/NVDA?type=PUT&broker=WEBULL&moneyness=OTM",
+                  "raw": "http://localhost:3050/api/v2/hedging/recommend-option/NVDA?type=PUT&broker=WEBULL&moneyness=OTM",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -171,7 +171,7 @@ raw_json = """{
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/hedging/recommend-option/NVDA?type=CALL&broker=WEBULL&moneyness=OTM",
+                  "raw": "http://localhost:3050/api/v2/hedging/recommend-option/NVDA?type=CALL&broker=WEBULL&moneyness=OTM",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -231,7 +231,7 @@ raw_json = """{
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/broker/orders",
+                  "raw": "http://localhost:3050/api/v2/broker/orders",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -276,7 +276,7 @@ raw_json = """{
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/broker/orders",
+                  "raw": "http://localhost:3050/api/v2/broker/orders",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -321,7 +321,7 @@ raw_json = """{
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/broker/orders",
+                  "raw": "http://localhost:3050/api/v2/broker/orders",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -361,7 +361,7 @@ raw_json = """{
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/hedging/collar-spread",
+                  "raw": "http://localhost:3050/api/v2/hedging/collar-spread",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -405,7 +405,7 @@ raw_json = """{
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/hedging/auto-collar",
+                  "raw": "http://localhost:3050/api/v2/hedging/auto-collar",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -442,7 +442,7 @@ raw_json = """{
                   }
                 ],
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/broker/quote/AAPL",
+                  "raw": "http://localhost:3050/api/v2/broker/quote/AAPL",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -475,7 +475,7 @@ raw_json = """{
                   }
                 ],
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/broker/options-chain/AAPL?expiration=2026-10-16",
+                  "raw": "http://localhost:3050/api/v2/broker/options-chain/AAPL?expiration=2026-10-16",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -514,7 +514,7 @@ raw_json = """{
                   }
                 ],
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/hedging/recommend-option/AAPL?type=PUT&broker=ALPACA&moneyness=OTM",
+                  "raw": "http://localhost:3050/api/v2/hedging/recommend-option/AAPL?type=PUT&broker=ALPACA&moneyness=OTM",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -561,7 +561,7 @@ raw_json = """{
                   }
                 ],
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/hedging/recommend-option/AAPL?type=CALL&broker=ALPACA&moneyness=OTM",
+                  "raw": "http://localhost:3050/api/v2/hedging/recommend-option/AAPL?type=CALL&broker=ALPACA&moneyness=OTM",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -621,7 +621,7 @@ raw_json = """{
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/broker/orders",
+                  "raw": "http://localhost:3050/api/v2/broker/orders",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -666,7 +666,7 @@ raw_json = """{
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/broker/orders",
+                  "raw": "http://localhost:3050/api/v2/broker/orders",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -711,7 +711,7 @@ raw_json = """{
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/broker/orders",
+                  "raw": "http://localhost:3050/api/v2/broker/orders",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -751,7 +751,7 @@ raw_json = """{
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/hedging/collar-spread",
+                  "raw": "http://localhost:3050/api/v2/hedging/collar-spread",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -795,7 +795,7 @@ raw_json = """{
                   }
                 },
                 "url": {
-                  "raw": "http://localhost:3050/api/v1/hedging/auto-collar",
+                  "raw": "http://localhost:3050/api/v2/hedging/auto-collar",
                   "protocol": "http",
                   "host": [
                     "localhost"
@@ -819,7 +819,7 @@ raw_json = """{
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "http://localhost:3050/api/v1/broker/sync-underlying/MSFT?x-database-selection=mongodb&x-broker-selection=WEBULL",
+              "raw": "http://localhost:3050/api/v2/broker/sync-underlying/MSFT?x-database-selection=mongodb&x-broker-selection=WEBULL",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -852,7 +852,7 @@ raw_json = """{
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:3050/api/v1/broker/orders?status=all&broker=WEBULL",
+              "raw": "http://localhost:3050/api/v2/broker/orders?status=all&broker=WEBULL",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -889,7 +889,7 @@ raw_json = """{
               }
             ],
             "url": {
-              "raw": "http://localhost:3050/api/v1/broker/orders/b058af6bc909445781016e62e3a98c06",
+              "raw": "http://localhost:3050/api/v2/broker/orders/b058af6bc909445781016e62e3a98c06",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -930,7 +930,7 @@ raw_json = """{
               }
             },
             "url": {
-              "raw": "http://localhost:3050/api/v1/underlyings/UND-AAPL-485f",
+              "raw": "http://localhost:3050/api/v2/underlyings/UND-AAPL-485f",
               "protocol": "http",
               "host": [
                 "localhost"

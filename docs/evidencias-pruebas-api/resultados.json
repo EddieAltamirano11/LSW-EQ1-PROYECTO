@@ -1,16 +1,16 @@
 {
-  "startedAt": "2026-11-21T16:27:42.981Z",
-  "finishedAt": "2026-11-21T16:27:50.430Z",
+  "startedAt": "2026-12-04T15:56:15.342Z",
+  "finishedAt": "2026-12-04T15:56:27.635Z",
   "environment": {
     "node": "v20.20.2",
     "platform": "linux",
-    "release": "6.18.60-2-cachyos-lts",
+    "release": "6.18.66-2-cachyos-lts",
     "architecture": "x64",
     "cpuModel": "Intel(R) Core(TM) Ultra 7 258V",
     "logicalCpus": 8,
-    "systemMemoryGiB": 30.885112762451172,
-    "target": "http://127.0.0.1:43365",
-    "apiBase": "/api/v1",
+    "systemMemoryGiB": 30.885108947753906,
+    "target": "http://127.0.0.1:38627",
+    "apiBase": "/api/v2",
     "mode": "local sin conexiones a bases ni operaciones bursátiles"
   },
   "suites": [
@@ -62,6 +62,28 @@
         }
       ],
       "logFile": "api.contract-functional.tap.txt",
+      "error": null
+    },
+    {
+      "file": "test/apiVersionada.test.js",
+      "exitCode": 0,
+      "passed": 3,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "v1 responde lo mismo que v2 y anuncia su obsolescencia con la ruta sucesora",
+          "passed": true
+        },
+        {
+          "name": "los errores de v1 conservan el código de v2 y también llevan los encabezados",
+          "passed": true
+        },
+        {
+          "name": "el contrato se publica en v2 y declara /api/v2 como servidor",
+          "passed": true
+        }
+      ],
+      "logFile": "apiVersionada.tap.txt",
       "error": null
     },
     {
@@ -305,6 +327,28 @@
       "error": null
     },
     {
+      "file": "test/collaresProgramados.test.js",
+      "exitCode": 0,
+      "passed": 3,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "Autorización nocturna fija contratos, cuenta, tenencia, vigencia y costo de las dos órdenes",
+          "passed": true
+        },
+        {
+          "name": "Cola Mongo aislada: doble envío, cancelación, concurrencia y recuperación tras interrumpir un envío # SKIP",
+          "passed": true
+        },
+        {
+          "name": "IBKR: el costo autorizado suma Put y acciones y resta el Call vendido por separado",
+          "passed": true
+        }
+      ],
+      "logFile": "collaresProgramados.tap.txt",
+      "error": null
+    },
+    {
       "file": "test/context.unit.test.js",
       "exitCode": 0,
       "passed": 6,
@@ -336,6 +380,54 @@
         }
       ],
       "logFile": "context.unit.tap.txt",
+      "error": null
+    },
+    {
+      "file": "test/crud.bitacora.test.js",
+      "exitCode": 0,
+      "passed": 5,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "la bitácora acumula pasos y se cierra con OK o FAIL",
+          "passed": true
+        },
+        {
+          "name": "un solo endpoint resuelve el CRUD de subyacentes por ProcessType y registra cada proceso",
+          "passed": true
+        },
+        {
+          "name": "los errores de validación y de proceso quedan en la bitácora con su mensaje para el usuario",
+          "passed": true
+        },
+        {
+          "name": "coberturas valida los cambios permitidos y elimina varias en un solo proceso",
+          "passed": true
+        },
+        {
+          "name": "la consulta de la bitácora no se registra a sí misma",
+          "passed": true
+        }
+      ],
+      "logFile": "crud.bitacora.tap.txt",
+      "error": null
+    },
+    {
+      "file": "test/horarioMercado.test.js",
+      "exitCode": 0,
+      "passed": 2,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "la sesión regular es de lunes a viernes de 9:30 a 16:00 en Nueva York",
+          "passed": true
+        },
+        {
+          "name": "sin ask: explica mercado cerrado o datos diferidos y deja el texto de TWS en detail",
+          "passed": true
+        }
+      ],
+      "logFile": "horarioMercado.tap.txt",
       "error": null
     },
     {
@@ -396,6 +488,36 @@
         }
       ],
       "logFile": "login.session.tap.txt",
+      "error": null
+    },
+    {
+      "file": "test/newsEvents.test.js",
+      "exitCode": 0,
+      "passed": 5,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "006 vincula noticias a su 8-K y conserva hechos distintos con la misma URL bursátil",
+          "passed": true
+        },
+        {
+          "name": "006 conserva el puntaje reciente cuando el contexto de noticias falla",
+          "passed": true
+        },
+        {
+          "name": "006 lee el ítem 5.02 del 8-K y distingue los cambios de CEO de otros cargos",
+          "passed": true
+        },
+        {
+          "name": "006 consulta 8-K visibles al corte y usa el sello de aceptación de EDGAR",
+          "passed": true
+        },
+        {
+          "name": "la reacción asigna preapertura y poscierre a su sesión y evita métricas futuras",
+          "passed": true
+        }
+      ],
+      "logFile": "newsEvents.tap.txt",
       "error": null
     },
     {
@@ -541,6 +663,44 @@
       "error": null
     },
     {
+      "file": "test/screener.modos.test.js",
+      "exitCode": 0,
+      "passed": 7,
+      "failed": 0,
+      "cases": [
+        {
+          "name": "valida los 3 modos y sus parámetros obligatorios",
+          "passed": true
+        },
+        {
+          "name": "el Protective Put elige el put líquido más cercano al 95 % y no declara techo de ganancia",
+          "passed": true
+        },
+        {
+          "name": "el adaptador combina confluencia y métricas en un score acotado con nivel ALTA, MEDIA o BAJA",
+          "passed": true
+        },
+        {
+          "name": "FREE devuelve un ranking por cada estrategia del catálogo y la lista común de resultados",
+          "passed": true
+        },
+        {
+          "name": "BY_TICKER evalúa todas las estrategias para una sola empresa y respeta el veto de viabilidad",
+          "passed": true
+        },
+        {
+          "name": "BY_STRATEGY conserva el contrato vigente del Collar (candidates sin results)",
+          "passed": true
+        },
+        {
+          "name": "Por estrategia conserva el top de Libre antes de aplicar el límite",
+          "passed": true
+        }
+      ],
+      "logFile": "screener.modos.tap.txt",
+      "error": null
+    },
+    {
       "file": "test/serieTecnica.test.js",
       "exitCode": 0,
       "passed": 4,
@@ -587,15 +747,35 @@
     {
       "file": "test/strategyScreener.v2.test.js",
       "exitCode": 0,
-      "passed": 11,
+      "passed": 18,
       "failed": 0,
       "cases": [
+        {
+          "name": "Core de IA conserva el orden de sus sugerencias, los riesgos opcionales y el ranking cuantitativo",
+          "passed": true
+        },
+        {
+          "name": "cliente de OpenAI usa salida estructurada, maneja errores y limita las consultas",
+          "passed": true
+        },
+        {
+          "name": "Gemini es el proveedor predeterminado y su cuota no activa llamadas a OpenAI",
+          "passed": true
+        },
+        {
+          "name": "Gemini admite una sugerencia tardía y cancela al vencer el plazo de cada consulta",
+          "passed": true
+        },
+        {
+          "name": "Gemini reintenta una vez el 503 de sugerencias con la misma solicitud y el mismo plazo",
+          "passed": true
+        },
         {
           "name": "001 combina temporalidades, requiere volumen en ruptura y expone la cobertura",
           "passed": true
         },
         {
-          "name": "002 distingue los cuatro estados y 003 aplica confirmación y riesgo",
+          "name": "002 distingue los cuatro estados, fija el valor de Z por variante y 003 aplica confirmación y riesgo",
           "passed": true
         },
         {
@@ -604,6 +784,14 @@
         },
         {
           "name": "005 respeta el lado observado y 006 distingue ventanas vacías de fallas",
+          "passed": true
+        },
+        {
+          "name": "006 reconoce contratos, caídas de servicio y fallos atribuibles al activo",
+          "passed": true
+        },
+        {
+          "name": "006 interpreta el cambio de precio objetivo con dirección explícita o dos importes",
           "passed": true
         },
         {
@@ -712,32 +900,32 @@
     }
   ],
   "totals": {
-    "passed": 134,
+    "passed": 166,
     "failed": 0
   },
   "smoke": [
     {
-      "endpoint": "/api/v1/health",
+      "endpoint": "/api/v2/health",
       "status": 200,
-      "elapsedMs": 19.96375799999987,
+      "elapsedMs": 25.074910000001182,
       "passed": true
     },
     {
-      "endpoint": "/api/v1/spec.json",
+      "endpoint": "/api/v2/spec.json",
       "status": 200,
-      "elapsedMs": 22.747997999999825,
+      "elapsedMs": 38.941679999999906,
       "passed": true
     },
     {
-      "endpoint": "/api/v1/docs",
+      "endpoint": "/api/v2/docs",
       "status": 200,
-      "elapsedMs": 2.3823040000006586,
+      "elapsedMs": 2.9921140000005835,
       "passed": true
     },
     {
-      "endpoint": "/api/v1/quant/black-scholes",
+      "endpoint": "/api/v2/quant/black-scholes",
       "status": 200,
-      "elapsedMs": 5.509078000000045,
+      "elapsedMs": 6.123958999998649,
       "passed": true,
       "response": {
         "message": "Valuación analítica Black-Scholes y Griegas calculadas.",
@@ -764,14 +952,14 @@
       "requests": 40,
       "completed": 40,
       "errors": 0,
-      "elapsedMs": 43.630231000000094,
-      "requestsPerSecond": 916.7955127260251,
-      "p50Ms": 1.0237489999999525,
-      "p95Ms": 1.7425359999997454,
-      "p99Ms": 1.908846000000267,
-      "maxMs": 1.908846000000267,
-      "serverRssMiB": 118.09375,
-      "serverCpuMs": 16.346,
+      "elapsedMs": 39.35565999999926,
+      "requestsPerSecond": 1016.3722321008148,
+      "p50Ms": 0.9498199999998178,
+      "p95Ms": 1.4130710000008548,
+      "p99Ms": 1.5496450000009645,
+      "maxMs": 1.5496450000009645,
+      "serverRssMiB": 116.96484375,
+      "serverCpuMs": 17.531,
       "passed": true
     },
     {
@@ -779,14 +967,14 @@
       "requests": 100,
       "completed": 100,
       "errors": 0,
-      "elapsedMs": 59.35283700000036,
-      "requestsPerSecond": 1684.8394289897108,
-      "p50Ms": 2.756970000000365,
-      "p95Ms": 5.505587999999989,
-      "p99Ms": 6.622212000000218,
-      "maxMs": 7.146781999999803,
-      "serverRssMiB": 123.84375,
-      "serverCpuMs": 47.342,
+      "elapsedMs": 61.970124999999825,
+      "requestsPerSecond": 1613.680785701179,
+      "p50Ms": 2.884038000000146,
+      "p95Ms": 5.020528999999442,
+      "p99Ms": 5.941426999999749,
+      "maxMs": 8.16117099999974,
+      "serverRssMiB": 121.96484375,
+      "serverCpuMs": 43.765,
       "passed": true
     },
     {
@@ -794,14 +982,14 @@
       "requests": 400,
       "completed": 400,
       "errors": 0,
-      "elapsedMs": 170.8285679999999,
-      "requestsPerSecond": 2341.5287307214344,
-      "p50Ms": 8.254812999999558,
-      "p95Ms": 12.351381000000401,
-      "p99Ms": 15.940722999999707,
-      "maxMs": 17.250401999999667,
-      "serverRssMiB": 131.59375,
-      "serverCpuMs": 170.197,
+      "elapsedMs": 200.48735699999997,
+      "requestsPerSecond": 1995.1382769737447,
+      "p50Ms": 8.549474000001283,
+      "p95Ms": 17.199571999999534,
+      "p99Ms": 37.09870899999987,
+      "maxMs": 42.13832000000002,
+      "serverRssMiB": 127.3203125,
+      "serverCpuMs": 187.429,
       "passed": true
     },
     {
@@ -809,14 +997,14 @@
       "requests": 500,
       "completed": 500,
       "errors": 0,
-      "elapsedMs": 183.28672600000027,
-      "requestsPerSecond": 2727.9662358091296,
-      "p50Ms": 15.50761599999987,
-      "p95Ms": 33.38207700000021,
-      "p99Ms": 78.99492199999986,
-      "maxMs": 79.51167900000019,
-      "serverRssMiB": 131.7265625,
-      "serverCpuMs": 203.909,
+      "elapsedMs": 209.1932850000012,
+      "requestsPerSecond": 2390.1340810246234,
+      "p50Ms": 16.762269000000742,
+      "p95Ms": 56.495779999999286,
+      "p99Ms": 63.47765699999945,
+      "maxMs": 67.60132199999862,
+      "serverRssMiB": 133.3984375,
+      "serverCpuMs": 227.834,
       "passed": true
     },
     {
@@ -824,76 +1012,76 @@
       "requests": 1000,
       "completed": 1000,
       "errors": 0,
-      "elapsedMs": 263.73370499999965,
-      "requestsPerSecond": 3791.7034532996126,
-      "p50Ms": 16.652970999999525,
-      "p95Ms": 59.79708000000028,
-      "p99Ms": 181.10461899999973,
-      "maxMs": 211.00457300000016,
-      "serverRssMiB": 149.8515625,
-      "serverCpuMs": 333.804,
+      "elapsedMs": 239.55597000000125,
+      "requestsPerSecond": 4174.389809613155,
+      "p50Ms": 19.86258699999962,
+      "p95Ms": 41.77447300000131,
+      "p99Ms": 95.46038500000031,
+      "maxMs": 97.42921300000125,
+      "serverRssMiB": 148.2734375,
+      "serverCpuMs": 330.28,
       "passed": true
     }
   ],
   "synthetic": [
     {
       "cycle": 1,
-      "timestamp": "2026-11-21T16:27:49.155Z",
+      "timestamp": "2026-12-04T15:56:26.355Z",
       "healthStatus": 200,
       "sessionStatus": 200,
       "calculationStatus": 200,
       "activeDatabase": "supabase",
-      "elapsedMs": 6.123418999999558,
-      "uptimeSeconds": 1.061224325,
-      "rssMiB": 149.9765625,
+      "elapsedMs": 5.633648000000903,
+      "uptimeSeconds": 1.127586945,
+      "rssMiB": 148.3984375,
       "passed": true
     },
     {
       "cycle": 2,
-      "timestamp": "2026-11-21T16:27:49.411Z",
+      "timestamp": "2026-12-04T15:56:26.611Z",
       "healthStatus": 200,
       "sessionStatus": 200,
       "calculationStatus": 200,
       "activeDatabase": "supabase",
-      "elapsedMs": 5.069166999999652,
-      "uptimeSeconds": 1.318414586,
-      "rssMiB": 149.9765625,
+      "elapsedMs": 5.921110999999655,
+      "uptimeSeconds": 1.38471664,
+      "rssMiB": 148.3984375,
       "passed": true
     },
     {
       "cycle": 3,
-      "timestamp": "2026-11-21T16:27:49.666Z",
+      "timestamp": "2026-12-04T15:56:26.867Z",
       "healthStatus": 200,
       "sessionStatus": 200,
       "calculationStatus": 200,
       "activeDatabase": "supabase",
-      "elapsedMs": 3.568680999999742,
-      "uptimeSeconds": 1.574299756,
-      "rssMiB": 149.9765625,
+      "elapsedMs": 3.981615000000602,
+      "uptimeSeconds": 1.641428265,
+      "rssMiB": 148.3984375,
       "passed": true
     },
     {
       "cycle": 4,
-      "timestamp": "2026-11-21T16:27:49.920Z",
+      "timestamp": "2026-12-04T15:56:27.122Z",
       "healthStatus": 200,
       "sessionStatus": 200,
       "calculationStatus": 200,
       "activeDatabase": "supabase",
-      "elapsedMs": 4.810390999999981,
-      "uptimeSeconds": 1.8279703,
-      "rssMiB": 149.9765625,
+      "elapsedMs": 5.077978000001167,
+      "uptimeSeconds": 1.896260008,
+      "rssMiB": 148.3984375,
       "passed": true
     },
     {
       "cycle": 5,
-      "timestamp": "2026-11-21T16:27:50.177Z",
+      "timestamp": "2026-12-04T15:56:27.381Z",
       "healthStatus": 200,
       "sessionStatus": 200,
       "calculationStatus": 200,
       "activeDatabase": "supabase",
-      "elapsedMs": 5.9131270000007135,
-      "uptimeSeconds": 2.083771072,
-      "rssMiB": 150.1015625,
+      "elapsedMs": 7.693205999999918,
+      "uptimeSeconds": 2.152714374,
+      "rssMiB": 146.1015625,
       "passed": true
     }
   ],
@@ -939,9 +1127,7 @@
       "category": "Monitoreo",
       "observation": "La ruta de readiness anunciada no está implementada",
       "status": 404,
-      "evidence": {
-        "advertised": "/api/v1/preflight/readiness"
-      },
+      "evidence": {},
       "confirmed": true
     },
     {
@@ -967,27 +1153,33 @@
     }
   ],
   "sourceHashes": {
-    "src/app.js": "2d44c4a7ffc647facdeec059c861996ffb21ffe0368307c1259c1fe52f498c3e",
-    "src/api/v1/routes/index.js": "b6e975f5f67dde50c07bb6ef6eb38492bdcae7711125dcca9f636b76db45efb8",
+    "src/app.js": "3668863051ead5f2a3e173487643d952456c3c303c06a5e2eba4c8e0aa9b3d39",
+    "src/api/v2/routes/index.js": "4f1fcdec3d8fc508160c61df844ef8f07d06551d571aecdde904e079330bb332",
     "src/middlewares/auth.middleware.js": "f360b72dd5ca48b43174f03ad3125e9e001970c04202e9fe3e2b94c0a142ee90",
     "src/middlewares/databaseContext.middleware.js": "4ac9ae3d542b6ae3c0c2bd525c22e2e687a583511aa39684fbc305cadb8d5338",
-    "src/api/v1/services/auth.service.js": "f029dcb389e3d2431c085ba474ff97c3d2b7f4dcde75702dfa797e9939d7fb80",
-    "src/api/v1/services/quant.service.js": "71034fa48e90134cd080355bd9ed953aaeb562a59b01a9636ac50a3b5949b06c",
-    "test/api.contract-functional.test.js": "7438c84ec66775cbe4af36aa00a9f199e5472ae33a3bacdd45e0352f9fa5af92",
-    "test/black-scholes.validation.test.js": "d3e3cb02f8d5a9c996a45f4bab0967b4935e9c59adb3818ba984b683e449b10b",
-    "test/broker.ordenes.test.js": "bd492b9fe177f957edfda721ce28151d087714b6e8c18c6c9005e62e5814c9e4",
-    "test/cadenaOpciones.test.js": "4fd9533449e243ce4c9d37ace718e2d55f7738a6e7e307fcbecd0b44956b2d80",
-    "test/coberturasMultipata.test.js": "5f3fdabad2c61bb2601137cd5f933095dfe86926df249cfee1be51b330a1193b",
+    "src/api/v2/services/auth.service.js": "f029dcb389e3d2431c085ba474ff97c3d2b7f4dcde75702dfa797e9939d7fb80",
+    "src/api/v2/services/quant.service.js": "71034fa48e90134cd080355bd9ed953aaeb562a59b01a9636ac50a3b5949b06c",
+    "test/api.contract-functional.test.js": "c661a539c0d78394c575a3fd24ee506a01332908702b1ea5636b4b5ee1f457ae",
+    "test/apiVersionada.test.js": "0e5c4a5b471ab969765bfc3f9d387a194796968d4919d056ea2d25fceb46ac5c",
+    "test/black-scholes.validation.test.js": "0925e034fd2162275b806cea63653c225e89075615e38d0b9eb1f21648ea618b",
+    "test/broker.ordenes.test.js": "442ea177d61b7ae291ee9659c2b930626166d08384197df877b427b43e016fb3",
+    "test/cadenaOpciones.test.js": "38e84ce1619d6efca712797a30f01a79ffff3cde2472d142198d8e9ac2db5c62",
+    "test/coberturasMultipata.test.js": "20505aa26ccf92da0e478885d08e5f884d6ee7b4a972eec0fdfe679d4aeec196",
+    "test/collaresProgramados.test.js": "6c80eadaee70b0367b0357835fc21bda80fefbb69b34e5a74316b9b6fc9e3d7f",
     "test/context.unit.test.js": "304f1e7bb1fe4aecb46d16355913d80ee370e64fab4f22bd9bfae37bb534adbd",
-    "test/login.routes.test.js": "d9d6f6f217c74f0603633e4bcd6c73658ab80256bc45eca8528bbd8e460eb2fb",
-    "test/login.session.test.js": "5f48e4bf8d3be214c4727062bee7ceda0179deb46b75df92d7b20a9815f3de6f",
-    "test/portafolio.test.js": "e2a448efe48ea43c008a6c4469ba49e502bc51d14e005948d31ef15fda2d2978",
-    "test/quant.unit.test.js": "740eb801d6b9cdff9aa3a4d0d0a083f4f19cf9565bc12883601c9f6785894632",
-    "test/scanner.v2.test.js": "95f08adbad1969eff2c1e42b9fdf260c20f8f610420ce85c8b7fe3c18544b5e1",
+    "test/crud.bitacora.test.js": "52cb06bb84846abb1c9206a9fe49a5578dbe4488820c766837e102de39fe215c",
+    "test/horarioMercado.test.js": "93342c1de44a9c358e1d1d20625497829152a8df69a6205bc393a0c35967eac9",
+    "test/login.routes.test.js": "14fa207465b233478de866bff69bd89ae3c32b9511c6eb963e2be98760c91208",
+    "test/login.session.test.js": "0af39d770df37500096d629076d00b4b85be836771aa445122a28ee413b51896",
+    "test/newsEvents.test.js": "974e9f94c9a75d5b45d52f2fde979aa004cb943c69fa10eb7cc57f0ddacff1b4",
+    "test/portafolio.test.js": "ee54b6fb4eb722a2328e01d8509e4a6a29fd725fd701a94ccc14d0ad6456f3e6",
+    "test/quant.unit.test.js": "c37cc9b581a05d55f6f92ad5d3197d256bf2afdff695f4818df20848af1e2073",
+    "test/scanner.v2.test.js": "6f540e577f4715b14182fbb264fd128f770a68f0b86813cb079e5f7bab238849",
+    "test/screener.modos.test.js": "90d5c8611ba2d1afc7564fa805ef5d1a3b440c04119b6af0e2fcda250168a374",
     "test/serieTecnica.test.js": "6761023d5b4d2f5250e9b56607a37f6992e65c8e7e3cda90ba2727195b9b83ca",
     "test/strategyScreener.observations.test.js": "1863b5918c39aee01d5a1cabda6c4baf2f482fbd13ce1b861d7e24b162f722b1",
-    "test/strategyScreener.v2.test.js": "8c8a860b49aeb60ffe0bcadf45474d58b825ac34638b3a882ea40c146195d2c5",
+    "test/strategyScreener.v2.test.js": "5f0bb96fef6537a550c118ed71f29abbdde9d3cfb6b0c69d2b0604814d6e6e35",
     "test/technicalCore.historico.test.js": "20d443746d9cdee289e15699bed35b380afe5463b06c256efc371c34c95f2090",
-    "test/underlying.integration.test.js": "30318647c03258c2e089b268219fdced9fdff87e2f717c7235d202225708bf3e"
+    "test/underlying.integration.test.js": "4eba5fae90600efe749a8a150c64e669de5e4c321c22f97471a3018b77668f0b"
   }
 }

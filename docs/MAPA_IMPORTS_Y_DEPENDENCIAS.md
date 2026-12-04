@@ -40,7 +40,7 @@ src/app.js
 ├── express, morgan, cors, yamljs, path, fs, url
 ├── @scalar/express-api-reference
 ├── config
-├── routerAPI            → src/api/v1/routes/index.js
+├── routerAPI            → src/api/v2/routes/index.js
 ├── routerAPIv2          → src/api/v2/routes/index.js
 ├── loginRoutes          → src/web/login.routes.js
 ├── authMiddleware       → src/middlewares/auth.middleware.js
@@ -59,7 +59,7 @@ cors → morgan → json → urlencoded
   → databaseContextMiddleware
   → brokerContextMiddleware
   → /spec.json, /docs (Scalar)
-  → / y /api/v1 (descriptores)
+  → / y /api/v2 (descriptores)
   → routerAPI (v1)
   → routerAPIv2 (v2)
   → errorHandler
@@ -257,41 +257,41 @@ cors → morgan → json → urlencoded
 
 # 5. Trazas de peticiones
 
-## 5.1 `POST /api/v1/hedging/:id/legs`
+## 5.1 `POST /api/v2/hedging/:id/legs`
 
 ```
 1. src/app.js
       authMiddleware → databaseContextMiddleware → brokerContextMiddleware
-2. src/api/v1/routes/hedging.routes.js
+2. src/api/v2/routes/hedging.routes.js
       router.post('/:id/legs', HedgingController.addSingleLeg)
-3. src/api/v1/controllers/hedging.controller.js
+3. src/api/v2/controllers/hedging.controller.js
       addSingleLeg(req,res,next)
-4. src/api/v1/services/hedging.service.js
+4. src/api/v2/services/hedging.service.js
       addSingleLeg(strategyId, legData, dbTarget)
       └── getHedgingRepo(dbTarget)
-5. src/api/v1/repositories/hedging.repository.js
+5. src/api/v2/repositories/hedging.repository.js
       mongoRepo | supabaseRepo
-6. src/api/v1/repositories/hedging.mongo.repo.js
+6. src/api/v2/repositories/hedging.mongo.repo.js
       addLeg() → HedgingStrategy.findOne → legs.push → save()
-   ó src/api/v1/repositories/hedging.supabase.repo.js
+   ó src/api/v2/repositories/hedging.supabase.repo.js
       addLeg() → legs_config = [...actuales, nueva] → update
-7. src/api/v1/models/HedgingStrategy.model.js
+7. src/api/v2/models/HedgingStrategy.model.js
       legSchema valida legRole, assetType, quantity, entryPrice
 ```
 
 **Archivos que debes abrir para estudiarlo (en orden):**
 
 ```
-src/api/v1/routes/hedging.routes.js
-src/api/v1/controllers/hedging.controller.js
-src/api/v1/services/hedging.service.js
-src/api/v1/repositories/hedging.repository.js
-src/api/v1/repositories/hedging.mongo.repo.js
-src/api/v1/repositories/hedging.supabase.repo.js
-src/api/v1/models/HedgingStrategy.model.js
+src/api/v2/routes/hedging.routes.js
+src/api/v2/controllers/hedging.controller.js
+src/api/v2/services/hedging.service.js
+src/api/v2/repositories/hedging.repository.js
+src/api/v2/repositories/hedging.mongo.repo.js
+src/api/v2/repositories/hedging.supabase.repo.js
+src/api/v2/models/HedgingStrategy.model.js
 ```
 
-## 5.2 `POST /api/v1/hedging/auto-collar`
+## 5.2 `POST /api/v2/hedging/auto-collar`
 
 ```
 1. hedging.routes.js → HedgingController.autoCalibrateCollar
@@ -315,12 +315,12 @@ src/api/v1/models/HedgingStrategy.model.js
 **Archivos clave:**
 
 ```
-src/api/v1/controllers/hedging.controller.js
-src/api/v1/services/hedging.service.js        ← aquí vive todo el algoritmo
-src/api/v1/services/quant.service.js
-src/api/v1/services/broker.service.js
-src/api/v1/services/webull.service.js
-src/api/v1/services/preflight.service.js
+src/api/v2/controllers/hedging.controller.js
+src/api/v2/services/hedging.service.js        ← aquí vive todo el algoritmo
+src/api/v2/services/quant.service.js
+src/api/v2/services/broker.service.js
+src/api/v2/services/webull.service.js
+src/api/v2/services/preflight.service.js
 src/utils/webullSignature.js
 scripts/webull_desktop_bridge.py
 ```
@@ -343,18 +343,18 @@ scripts/webull_desktop_bridge.py
 # 6. v1 vs v2: qué se monta dónde
 
 ```
-src/api/v1/routes/index.js
-├── /api/v1/auth
-├── /api/v1/underlyings
-├── /api/v1/hedging
-├── /api/v1/hedging-strategies   (alias de hedging)
-├── /api/v1/strategies
-├── /api/v1/analytics
-├── /api/v1/quant
-├── /api/v1/broker
-├── /api/v1/market
-├── /api/v1/docs
-└── /api/v1/health
+src/api/v2/routes/index.js
+├── /api/v2/auth
+├── /api/v2/underlyings
+├── /api/v2/hedging
+├── /api/v2/hedging-strategies   (alias de hedging)
+├── /api/v2/strategies
+├── /api/v2/analytics
+├── /api/v2/quant
+├── /api/v2/broker
+├── /api/v2/market
+├── /api/v2/docs
+└── /api/v2/health
 
 src/api/v2/routes/index.js
 ├── /api/v2/auth              → reutiliza v1
@@ -398,10 +398,10 @@ repository selector
 
 ```
 src/middlewares/databaseContext.middleware.js
-src/api/v1/repositories/hedging.repository.js
-src/api/v1/repositories/hedging.mongo.repo.js
-src/api/v1/repositories/hedging.supabase.repo.js
-src/api/v1/models/HedgingStrategy.model.js
+src/api/v2/repositories/hedging.repository.js
+src/api/v2/repositories/hedging.mongo.repo.js
+src/api/v2/repositories/hedging.supabase.repo.js
+src/api/v2/models/HedgingStrategy.model.js
 ```
 
 ---
@@ -425,7 +425,7 @@ client/src/main.jsx
 
 ```
 LoginView
-  POST /api/v1/auth/login (fallback v2)
+  POST /api/v2/auth/login (fallback v2)
   → sesión { token, user, databaseTarget, brokerTarget, backendUrl }
   → App.jsx (estado + localStorage)
   → Dashboard.jsx
@@ -492,7 +492,7 @@ client/src/sessionTargets.js
 1. `src/index.js` → ¿cómo arranca?
 2. `src/app.js` → orden de middlewares.
 3. `src/middlewares/*.js` → `req.user`, `req.dbTarget`, `req.broker`.
-4. `src/api/v1/routes/index.js` y `v2/routes/index.js` → mapa de URLs.
+4. `src/api/v2/routes/index.js` y `v2/routes/index.js` → mapa de URLs.
 
 **Checkpoint:** dibuja de memoria el pipeline HTTP y la precedencia de `dbTarget` y `broker`.
 
@@ -692,7 +692,7 @@ npx --yes newman run docs/TADEO_CORE.postman_collection.json \
 tree src /F
 
 # Ver imports de un archivo
-Select-String -Path src/api/v1/services/hedging.service.js -Pattern "^import"
+Select-String -Path src/api/v2/services/hedging.service.js -Pattern "^import"
 ```
 
 ---

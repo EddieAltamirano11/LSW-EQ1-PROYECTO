@@ -233,7 +233,7 @@ LSW-EQ1-PROYECTO/
 
 **Lo que debes saber ubicar sin buscar:**
 
-- Si te preguntan "¿dónde está la lógica?" → `src/api/v1/services/`.
+- Si te preguntan "¿dónde está la lógica?" → `src/api/v2/services/`.
 - "¿Dónde se decide Mongo o Supabase?" → `repositories/*.repository.js` + `databaseContext.middleware.js`.
 - "¿Dónde se firma Webull?" → `src/utils/webullSignature.js` y `scripts/webull_desktop_bridge.py`.
 - "¿Dónde se valida que el broker aceptó?" → `hedging.service.js`, bloque de verificación en vivo (~líneas 807–898).
@@ -280,7 +280,7 @@ Tres decisiones de diseño:
 const config = {
   HOST: process.env.HOST || 'localhost',
   PORT: Number(process.env.PORT || 3050),
-  API_URL: process.env.API_URL || '/api/v1',
+  API_URL: process.env.API_URL || '/api/v2',
   NODE_ENV: process.env.NODE_ENV || 'development',
   JWT_SECRET: process.env.JWT_SECRET || 'los_eddies_default_jwt_secret',
 
@@ -337,7 +337,7 @@ app.use(authMiddleware);              // 1º identidad
 app.use(databaseContextMiddleware);   // 2º persistencia
 app.use(brokerContextMiddleware);     // 3º broker
 
-// spec.json (v1 y v2), Scalar docs (v1 y v2), root y /api/v1
+// spec.json (v1 y v2), Scalar docs (v1 y v2), root y /api/v2
 app.get(`${config.API_URL}/spec.json`, handleSpecJson);
 app.get('/api/v2/spec.json', handleSpecJson);
 app.use(`${config.API_URL}/docs`, apiReference({ ... }));
@@ -461,7 +461,7 @@ res.status(output.statusCode).json({
   "error": "Bad Request",
   "message": "Parámetros numéricos inválidos para Black-Scholes (S, K, T y sigma deben ser > 0).",
   "timestamp": "2026-11-10T12:00:00.000Z",
-  "path": "/api/v1/quant/black-scholes",
+  "path": "/api/v2/quant/black-scholes",
   "activeDatabase": "mongodb"
 }
 ```
@@ -475,12 +475,12 @@ Ese `path` + `activeDatabase` es lo que permite diagnosticar en Render sin adivi
 Este es el recorrido que debes poder contar sin mirar código. Usa el auto-collar con Webull como ejemplo.
 
 ```
-1.  POST /api/v1/auth/login
+1.  POST /api/v2/auth/login
        body: { username, password, databaseTarget: "mongodb" }
        → JWT (24 h) con claim dbTarget
 2.  GET /api/v2/market/scanner/top-collars?limit=5&sortBy=probability&dteHorizon=45
        → ranking con strikes, primas, probabilidades y métricas
-3.  POST /api/v1/hedging/auto-collar
+3.  POST /api/v2/hedging/auto-collar
        body: { symbol:"NVDA", sharesCount:100, executeOrders:true, broker:"WEBULL" }
 4.  Middlewares:
        auth → req.user
@@ -600,7 +600,7 @@ Se monta **antes** de los middlewares de contexto, por lo que es pública por de
 
 # 9. Núcleo 2 — Motor cuantitativo F0 (Black-Scholes)
 
-Archivo: `src/api/v1/services/quant.service.js`.
+Archivo: `src/api/v2/services/quant.service.js`.
 
 ## 9.1 La normal acumulada N(x): Abramowitz-Stegun 26.2.17
 
@@ -770,7 +770,7 @@ Es distinto del payoff matrix: aquí **sí** hay un escenario futuro con días t
 
 # 10. Núcleo 3 — Estructurador F2 (Auto-Collar y derivados)
 
-Archivo: `src/api/v1/services/hedging.service.js`.
+Archivo: `src/api/v2/services/hedging.service.js`.
 
 ## 10.1 Validación del vencimiento (la regla del viernes)
 
@@ -1126,7 +1126,7 @@ en la base**.
 
 ## 12.1 El dispatcher
 
-`src/api/v1/services/broker.service.js` enruta por broker:
+`src/api/v2/services/broker.service.js` enruta por broker:
 
 ```js
 if (targetBroker === 'WEBULL') return await WebullService.getWebullAccount();
@@ -1319,7 +1319,7 @@ El componente React `TradingViewWidget.jsx` recrea el iframe cuando cambia el s�
 
 - Resuelve el backend en este orden: `localStorage.hedging_backend_url` → `VITE_API_URL` → localhost:3050 → Render.
 - Envía `x-database-target` y `x-broker`.
-- Intenta `/api/v2/auth/login`; si 404, cae a `/api/v1/auth/login`.
+- Intenta `/api/v2/auth/login`; si 404, cae a `/api/v2/auth/login`.
 - Guarda en sesión: `token`, `user`, `databaseTarget`, `brokerTarget`, `backendUrl`.
 
 **App (`App.jsx`)**
@@ -1338,7 +1338,7 @@ const [session, setSession] = useState(() => {
 **Dashboard**
 
 - Scanner: `GET /api/v2/market/scanner/top-collars` con `Authorization: Bearer` y `x-database-target`.
-- Auto-collar: intenta `/api/v2/hedging/auto-collar`; si falla, `/api/v1/hedging/auto-collar`.
+- Auto-collar: intenta `/api/v2/hedging/auto-collar`; si falla, `/api/v2/hedging/auto-collar`.
 - Si recibe 401, hace re-login automático y reintenta.
 - Abre `BrokerExecutionModal` con la respuesta.
 
@@ -1355,13 +1355,13 @@ const [session, setSession] = useState(() => {
 
 ## 14.1 OpenAPI dinámico
 
-`spec/openspec.yaml` se carga con `yamljs` en cada request a `/api/v1/spec.json` y `/api/v2/spec.json`.
+`spec/openspec.yaml` se carga con `yamljs` en cada request a `/api/v2/spec.json` y `/api/v2/spec.json`.
 No hay build: el contrato se sirve desde disco. Ventaja: se edita y se refleja al instante. Riesgo: un YAML inválido
 rompe el endpoint (se captura y devuelve 500).
 
 ## 14.2 Scalar
 
-- `GET /api/v1/docs` → referencia interactiva v1.
+- `GET /api/v2/docs` → referencia interactiva v1.
 - `GET /api/v2/docs` → referencia interactiva v2.
 - Tema `purple`, título institucional.
 
@@ -1378,7 +1378,7 @@ v1 es la API "retrocompatible"; v2 **hereda** todos los routers de v1 y agrega:
 ## 14.4 Postman
 
 Colección de 108 requests en 11 carpetas, generada por `scripts/build_full_postman_collection.py`.
-Usa el alias `/api/v1/hedging-strategies/...` para las estrategias.
+Usa el alias `/api/v2/hedging-strategies/...` para las estrategias.
 
 ---
 
@@ -1388,7 +1388,7 @@ Usa el alias `/api/v1/hedging-strategies/...` para las estrategias.
 
 - Servicio web Node.js.
 - Variables: `MONGODB_URI`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `JWT_SECRET`, claves de broker.
-- Health check: `GET /api/v2/health` o `/api/v1/health`.
+- Health check: `GET /api/v2/health` o `/api/v2/health`.
 - El servidor arranca aunque una BD falle; el preflight bloquea las operaciones que la requieren.
 
 ## 15.2 Frontend en Cloudflare Pages
@@ -1487,7 +1487,7 @@ Esta tabla es tu blindaje. Si el profesor detecta una y tú la niegas, pierdes; 
 | 4 | Firma Webull HMAC/MD5 | **HMAC-SHA1** + MD5 solo del body en mayúsculas | "HMAC-SHA1 para la firma; MD5 para el digest del cuerpo." |
 | 5 | Scanner: volumen > 1.5 M, opciones semanales, beta 0.8–1.8, large cap | Pilares reales: tendencia SMA200/RSI, OI > 1,000 y spread < 0.10, IV 18–45 % y beta 0.90–1.70, sin earnings 15–30 d | Cita la tabla del capítulo 13.6. |
 | 6 | El broker se toma de `req.broker` | El scanner usa `req.brokerTarget` (no existe) → cae al default | "El scanner ignora el header de broker por un nombre de variable; es un bug identificado." |
-| 7 | `GET /api/v1/preflight/readiness` existe | Está anunciado en `/` pero **no hay ruta** | "El preflight se ejecuta dentro del auto-collar; el endpoint público está pendiente." |
+| 7 | `GET /api/v2/preflight/readiness` existe | Está anunciado en `/` pero **no hay ruta** | "El preflight se ejecuta dentro del auto-collar; el endpoint público está pendiente." |
 | 8 | Cadena de opciones "viva" | `getWebullOptionsChain` genera 5 strikes con `Math.random()` | "La orden es real; la cadena de selección es de referencia. La integración de cadena viva es evolución." |
 | 9 | CERO SIMULACIÓN en todo el sistema | El guardián está en el auto-collar; los endpoints manuales no lo aplican | "La regla se aplica al camino automático; los manuales son estructuración." |
 | 10 | Estado `PENDING` en el ciclo de vida | Enum real: `ACTIVE`, `CLOSED`, `EXPIRED` | "El estado nace ACTIVE cuando el broker confirma." |

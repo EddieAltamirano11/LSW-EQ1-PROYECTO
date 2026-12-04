@@ -14,7 +14,7 @@ test('publica /login sin token con el prefijo configurado', async () => {
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /text\/html/);
   assert.equal(response.headers.get('cache-control'), 'no-store');
-  assert.match(html, /data-api-base="\/api\/v1"/);
+  assert.match(html, /data-api-base="\/api\/v2"/);
   assert.doesNotMatch(html, /__LOGIN_API_BASE__/);
 });
 
@@ -29,13 +29,13 @@ test('publica CSS, JavaScript e imagen, sin exponer la plantilla como recurso', 
 });
 
 test('conserva el descriptor, Scalar y el contrato JSON de la API', async () => {
-  const descriptor = await fetch(`${server.origin}/api/v1`);
+  const descriptor = await fetch(`${server.origin}/api/v2`);
   assert.equal(descriptor.status, 200);
   assert.equal((await descriptor.json()).status, 'ONLINE');
-  const docs = await fetch(`${server.origin}/api/v1/docs`);
+  const docs = await fetch(`${server.origin}/api/v2/docs`);
   assert.equal(docs.status, 200);
   assert.match(docs.headers.get('content-type'), /text\/html/);
-  const spec = await fetch(`${server.origin}/api/v1/spec.json`);
+  const spec = await fetch(`${server.origin}/api/v2/spec.json`);
   assert.equal(spec.status, 200);
   assert.ok((await spec.json()).paths['/auth/login']);
 });

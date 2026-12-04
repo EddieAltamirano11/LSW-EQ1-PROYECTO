@@ -10,8 +10,8 @@ import { apiReference } from '@scalar/express-api-reference';
 import config from './config/config.js';
 import { getMongoStatus } from './config/mongo.config.js';
 import { getSupabaseStatus } from './config/supabase.config.js';
-import routerAPI from './api/v1/routes/index.js';
 import routerAPIv2 from './api/v2/routes/index.js';
+import aliasV1, { PREFIJO_V1, PREFIJO_V2, encabezadosObsolescenciaV1 } from './api/v1/index.js';
 import { strategyScreenerRoutes } from './api/v2/routes/strategyScreener.routes.js';
 import loginRoutes from './web/login.routes.js';
 import { authMiddleware } from './middlewares/auth.middleware.js';
@@ -30,6 +30,8 @@ app.use(cors({ origin: '*' }));
 app.use(morgan('dev'));
 app.use(express.json({ limit: '5mb' }));
 app.use(express.urlencoded({ extended: false }));
+// /api/v1 es un alias obsoleto de /api/v2: sus respuestas, incluidos los errores, anuncian la ruta sucesora.
+app.use(PREFIJO_V1, encabezadosObsolescenciaV1);
 
 // Pantalla pública de acceso de demostración y cliente React SPA
 app.use(loginRoutes);
@@ -60,30 +62,18 @@ const handleSpecJson = (req, res) => {
     res.status(500).json({ error: 'Error cargando la especificación OpenSpec', details: err.message });
   }
 };
-app.get(`${config.API_URL}/spec.json`, handleSpecJson);
-app.get('/api/v2/spec.json', handleSpecJson);
-
-// Visor interactivo moderno OpenSpec (Scalar API Reference)
-app.use(
-  `${config.API_URL}/docs`,
-  apiReference({
-    spec: {
-      url: `${config.API_URL}/spec.json`,
-    },
-    theme: 'purple',
-    pageTitle: 'API REST Coberturas Financieras — OpenSpec',
-  })
-);
-app.use(
-  '/api/v2/docs',
-  apiReference({
-    spec: {
-      url: '/api/v2/spec.json',
-    },
-    theme: 'purple',
-    pageTitle: 'API REST Coberturas Financieras v2 — OpenSpec',
-  })
-);
+// Contrato y visor en la versión oficial (v2) y en el alias v1; ambos publican el mismo contrato v2.
+for (const prefijo of new Set([config.API_URL, PREFIJO_V2, PREFIJO_V1])) {
+  app.get(`${prefijo}/spec.json`, handleSpecJson);
+  app.use(
+    `${prefijo}/docs`,
+    apiReference({
+      spec: { url: `${PREFIJO_V2}/spec.json` },
+      theme: 'purple',
+      pageTitle: 'API REST Coberturas Financieras v2 — OpenSpec',
+    })
+  );
+}
 
 // Endpoint Raíz Institucional / Health Check Global (Render & Browsers)
 app.get('/', (req, res) => {
@@ -96,7 +86,6 @@ app.get('/', (req, res) => {
     documentation: `${config.API_URL}/docs`,
     openSpecJson: `${config.API_URL}/spec.json`,
     health: `${config.API_URL}/health`,
-    preflight: `${config.API_URL}/preflight/readiness`,
     databases: {
       mongodb: getMongoStatus(),
       supabase: getSupabaseStatus(),
@@ -105,23 +94,11 @@ app.get('/', (req, res) => {
   });
 });
 
-// Endpoint 1: Mensaje raíz institucional y descriptor de API
-app.get(config.API_URL, (req, res) => {
-  res.status(200).json({
-    project: 'Infraestructura RESTful API para Coberturas Cuantitativas de Opciones (Protective Put & Collar)',
-    course: 'Laboratorio de Servicios Web — IT Tepic',
-    team: 'Equipo 1 - Los Eddies',
-    author: 'Equipo 1 - Los Eddies (IT Tepic)',
-    activeDatabase: req.dbTarget || 'mongodb',
-    openSpecDocs: `http://${config.HOST}:${config.PORT}${config.API_URL}/docs`,
-    openSpecJson: `http://${config.HOST}:${config.PORT}${config.API_URL}/spec.json`,
-    status: 'ONLINE',
-  });
-});
-
-// Enrutadores modulares de la API (v1 retrocompatible y v2 oficial)
-routerAPI(app);
-routerAPIv2(app);
+// API v2 (oficial) y su alias obsoleto v1. El descriptor de la API lo atiende el router v2 en GET /api/v2.
+const routerV2 = routerAPIv2(app);
+aliasV1(app, routerV2);
+// API_URL configurable (por ejemplo en pruebas): si no es /api/v2 ni /api/v1, la API también responde ahí.
+if (![PREFIJO_V2, PREFIJO_V1].includes(config.API_URL)) app.use(config.API_URL, routerV2);
 
 // Middleware centralizado de errores
 app.use(errorHandler);

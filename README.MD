@@ -67,9 +67,9 @@ Resumen:
 
 ## 📚 Documentación Interactiva
 
-- **Consola de Documentación Scalar:** `http://localhost:3050/api/v1/docs`
-- **Especificación OpenAPI cruda:** `http://localhost:3050/api/v1/spec.json`
-- **Descriptor del Servicio:** `http://localhost:3050/api/v1`
+- **Consola de Documentación Scalar:** `http://localhost:3050/api/v2/docs`
+- **Especificación OpenAPI cruda:** `http://localhost:3050/api/v2/spec.json`
+- **Descriptor del Servicio:** `http://localhost:3050/api/v2`
 
 ## Inicio de sesión de demostración
 
@@ -156,7 +156,7 @@ curl.exe -I http://localhost:3050/dashboard/manifest.webmanifest
 
 ## Mejora de Black-Scholes con OpenSpec
 
-La validación de `POST /api/v1/quant/black-scholes` se desarrolla mediante el cambio
+La validación de `POST /api/v2/quant/black-scholes` se desarrolla mediante el cambio
 OpenSpec `validar-entrada-black-scholes`. La [evidencia SDD](docs/EVIDENCIA_SDD_BLACK_SCHOLES.md)
 reúne los artefactos, la comparación antes/después, la atribución del trabajo
 asistido por IA y los comandos de verificación. La optimización manual se registra

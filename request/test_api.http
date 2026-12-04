@@ -5,7 +5,7 @@
 ### Total: 44+ Endpoints REST Verificados
 ### ==============================================================================
 
-@baseUrl = http://localhost:3050/api/v1
+@baseUrl = http://localhost:3050/api/v2
 @symbol = NVDA
 @symbolAlpaca = AAPL
 @expiration = 2026-10-16

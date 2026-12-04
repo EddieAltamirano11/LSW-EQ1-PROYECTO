@@ -1,6 +1,6 @@
 import boom from '@hapi/boom';
-import * as subyacentes from '../../v1/services/underlying.service.js';
-import * as coberturas from '../../v1/services/hedging.service.js';
+import * as subyacentes from './underlying.service.js';
+import * as coberturas from './hedging.service.js';
 import { bitacoraStore } from '../bitacora/bitacora.store.js';
 
 // Microservicio CRUD único: la entidad y el proceso llegan como parámetros (?entity=&ProcessType=)

@@ -1,5 +1,5 @@
 // scripts/test_comprehensive_apis.mjs
-const BASE_URL = 'http://localhost:3050/api/v1';
+const BASE_URL = 'http://localhost:3050/api/v2';
 
 async function testAll() {
   const results = [];

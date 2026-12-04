@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import boom from '@hapi/boom';
-import { crearCoberturas, elegirPutListado } from '../src/api/v1/services/coberturas.service.js';
-import { createCollarSpread } from '../src/api/v1/services/hedging.service.js';
+import { crearCoberturas, elegirPutListado } from '../src/api/v2/services/coberturas.service.js';
+import { createCollarSpread } from '../src/api/v2/services/hedging.service.js';
 
 // Dobles de broker sin red: cada prueba define qué responde el broker a cada pata.
 // Los contratos tienen la forma de la cadena real (contratos de Alpaca con cotizaciones de Webull); son datos de prueba.
@@ -15,7 +15,7 @@ const contrato = (tipo, strike, cambios = {}) => ({
 const put215 = contrato('put', 215);
 const call240 = contrato('call', 240);
 
-function dobles({ respuestas = {}, cancelaciones = {}, libro = [], cotizacion = { lastPrice: 228, ask: 228.2 }, porSimbolo = {} } = {}) {
+function dobles({ respuestas = {}, cancelaciones = {}, libro = [], cotizacion = { lastPrice: 228, ask: 228.2 }, porSimbolo = {}, posiciones = [{ symbol: 'AAPL', equityQty: 100 }] } = {}) {
   const enviadas = [];
   const canceladas = [];
   const guardadas = [];
@@ -34,7 +34,10 @@ function dobles({ respuestas = {}, cancelaciones = {}, libro = [], cotizacion = 
       if (resultado instanceof Error) throw resultado;
       return { message: `cancelación de ${id} confirmada` };
     },
-    leerOrdenes: async () => (typeof libro === 'function' ? libro(canceladas) : libro),
+    leerOrdenes: async () => (typeof libro === 'function' ? libro(canceladas, enviadas) : libro),
+    leerPosiciones: async () => (typeof posiciones === 'function' ? posiciones() : posiciones),
+    esperaCoberturaMs: 50,
+    pausa: async () => {},
     cotizar: async () => { cotizaciones++; return cotizacion; },
     spot: async () => ({ spot: { price: 228, at: Date.parse('2026-11-20T20:59:00Z') } }),
     cadena: async () => ({ spot: { price: 228 }, cadena: { contracts: [put215, contrato('put', 220), call240, contrato('call', 235)], target: Date.parse('2026-12-18') } }),
@@ -174,4 +177,31 @@ test('un portfolioId que Supabase no puede guardar se rechaza antes de emitir ó
   await coberturas.protectivePut({ ...ejecutar, contractSymbol: put215.symbol, sharesCount: 100 }, 'supabase');
   await coberturas.protectivePut({ ...ejecutar, contractSymbol: put215.symbol, sharesCount: 100, portfolioId: 'PORT-AAPL' }, 'mongodb');
   assert.equal(d.guardadas.length, 2);
+});
+
+test('Auto-Collar fuera de Webull: el Call se vende solo cuando las acciones de la cobertura ya se llenaron', async () => {
+  let lecturas = 0;
+  const d = dobles({
+    posiciones: [],
+    // La compra de acciones aparece llena en la tercera lectura del libro.
+    libro: (_canceladas, enviadas) => {
+      lecturas++;
+      const compra = enviadas.findIndex(o => o.instrumentType === 'EQUITY');
+      return compra < 0 ? [] : [{ id: `ord-${compra + 1}`, status: lecturas >= 3 ? 'filled' : 'new', filledQty: lecturas >= 3 ? 100 : 0 }];
+    },
+  });
+  const coberturas = crearCoberturas(d.deps);
+  const resultado = await coberturas.autoCollar({ ...ejecutar, sharesCount: 100 }, 'supabase');
+  assert.deepEqual(d.enviadas.map(o => `${o.instrumentType}:${o.side}`), ['OPTION:buy', 'EQUITY:buy', 'OPTION:sell']);
+  assert.ok(lecturas >= 3, 'esperó a que la compra se llenara antes de vender el Call');
+  assert.equal(resultado.strategy.status, 'ACTIVE');
+});
+
+test('Auto-Collar fuera de Webull: sin acciones llenas a tiempo no se vende el Call y se compensa', async () => {
+  const d = dobles({ posiciones: [], libro: [] });
+  const coberturas = crearCoberturas(d.deps);
+  await assert.rejects(coberturas.autoCollar({ ...ejecutar, sharesCount: 100 }, 'supabase'),
+    error => /no se vende el Call sin cobertura/.test(error.message));
+  assert.equal(d.enviadas.some(o => o.optionType === 'CALL'), false);
+  assert.ok(d.canceladas.length >= 1, 'se cancelaron las patas aceptadas que no se ejecutaron');
 });

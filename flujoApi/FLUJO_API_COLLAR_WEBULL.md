@@ -2,7 +2,7 @@
 
 ## 1. Visión General de la Operación
 
-Este documento detalla de principio a fin el ciclo de vida de una petición al endpoint de calibración automática de coberturas financieras (`POST /api/v1/hedging/auto-collar`) cuando se procesa mediante **Webull OpenAPI**, interactuando con los servidores sandbox de Webull y la cuenta de simulación **`DEV4Q8EB`** visible en la **Webull Desktop App**.
+Este documento detalla de principio a fin el ciclo de vida de una petición al endpoint de calibración automática de coberturas financieras (`POST /api/v2/hedging/auto-collar`) cuando se procesa mediante **Webull OpenAPI**, interactuando con los servidores sandbox de Webull y la cuenta de simulación **`DEV4Q8EB`** visible en la **Webull Desktop App**.
 
 ### Objetivo Cuantitativo del Endpoint
 Estructurar y optimizar matemáticamente un **Zero-Cost Collar** garantizando:
@@ -18,7 +18,7 @@ Estructurar y optimizar matemáticamente un **Zero-Cost Collar** garantizando:
 ```
 [Cliente HTTP / Postman / Scalar Docs]
          │
-         │  1. POST /api/v1/hedging/auto-collar
+         │  1. POST /api/v2/hedging/auto-collar
          │     Headers: x-broker-selection: WEBULL, x-database-selection: mongodb
          │     Body: { "symbol": "AAPL", "sharesCount": 100 }
          ▼
@@ -94,12 +94,12 @@ El servidor Express (`src/app.js`) recibe la petición. En la tubería de middle
 2. `databaseContextMiddleware`: Resuelve la base de datos destino (`mongodb` o `supabase`) e inyecta `req.dbTarget`.
 
 ### Paso 2: Despacho en el Controlador
-En `src/api/v1/controllers/hedging.controller.js`:
+En `src/api/v2/controllers/hedging.controller.js`:
 * La función `autoCalibrateCollar` lee el símbolo (`req.params.symbol` o `req.body.symbol`), la cantidad de acciones (`sharesCount`), la fecha de expiración y el broker (`req.broker`).
 * Transfiere los parámetros a `HedgingService.autoCalibrateAndCreateCollar(params, req.dbTarget)`.
 
 ### Paso 3: Consulta de Cotización en Tiempo Real mediante el SDK Oficial
-En `src/api/v1/services/broker.service.js`:
+En `src/api/v2/services/broker.service.js`:
 * `getBrokerQuote(symbol, 'WEBULL')` despacha la llamada hacia `WebullService.getWebullQuote(symbol)`.
 * `webull.service.js` ejecuta de forma síncrona mediante subproceso seguro el puente `scripts/webull_desktop_bridge.py quote --symbol AAPL`.
 
@@ -132,7 +132,7 @@ El algoritmo realiza los siguientes cálculos cuantitativos:
    * Evalúa la matriz de combinaciones buscando minimizar:
      $$\Delta Prima = |Prima_{call}(K_{call}) - Prima_{put}(K_{put})| \approx 0$$
 3. **Cálculo de Sensibilidades Griegas (F0)**:
-   * Invoca `calculateBlackScholes()` de `src/api/v1/services/quant.service.js`:
+   * Invoca `calculateBlackScholes()` de `src/api/v2/services/quant.service.js`:
      * $\Delta$ (Delta): Sensibilidad al precio spot.
      * $\Gamma$ (Gamma): Curvatura de la posición.
      * $\Theta$ (Theta): Decaimiento temporal.
@@ -154,7 +154,7 @@ El algoritmo realiza los siguientes cálculos cuantitativos:
 
 ### Petición HTTP (`curl`):
 ```bash
-curl -X POST http://localhost:3050/api/v1/hedging/auto-collar \
+curl -X POST http://localhost:3050/api/v2/hedging/auto-collar \
   -H "Content-Type: application/json" \
   -H "x-broker-selection: WEBULL" \
   -H "x-database-selection: mongodb" \
@@ -232,10 +232,10 @@ curl -X POST http://localhost:3050/api/v1/hedging/auto-collar \
 Existen dos modalidades para reflejar la estrategia Collar en la aplicación de escritorio de Webull:
 
 ### Modalidad A: Auto-Ejecución Integrada (`executeOrders: true`)
-Al invocar `POST /api/v1/hedging/auto-collar` con el flag `"executeOrders": true`, el sistema calibra la combinación óptima, persiste la estrategia en MongoDB/Supabase y **automáticamente despacha ambas órdenes de opciones** a Webull OpenAPI en una sola llamada:
+Al invocar `POST /api/v2/hedging/auto-collar` con el flag `"executeOrders": true`, el sistema calibra la combinación óptima, persiste la estrategia en MongoDB/Supabase y **automáticamente despacha ambas órdenes de opciones** a Webull OpenAPI en una sola llamada:
 
 ```bash
-curl -X POST http://localhost:3050/api/v1/hedging/auto-collar \
+curl -X POST http://localhost:3050/api/v2/hedging/auto-collar \
   -H "Content-Type: application/json" \
   -H "x-broker-selection: WEBULL" \
   -H "x-database-selection: mongodb" \
@@ -264,7 +264,7 @@ curl -X POST http://localhost:3050/api/v1/hedging/auto-collar \
 Si se ejecuta `auto-collar` con `executeOrders: false` (o por defecto), la estrategia queda guardada como borrador/propuesta en la base de datos sin comprometer capital. Posteriormente, el usuario puede enviar cada pata al mercado de forma explícita:
 
 ```bash
-curl -X POST http://localhost:3050/api/v1/broker/orders \
+curl -X POST http://localhost:3050/api/v2/broker/orders \
   -H "Content-Type: application/json" \
   -d '{
     "broker": "WEBULL",

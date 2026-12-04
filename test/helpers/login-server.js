@@ -1,6 +1,6 @@
 import { once } from 'node:events';
 
-export async function startLoginServer(apiBase = '/api/v1') {
+export async function startLoginServer(apiBase = '/api/v2') {
   process.env.API_URL = apiBase;
   process.env.JWT_SECRET = 'login-tests-only-secret';
   const { default: app } = await import('../../src/app.js');

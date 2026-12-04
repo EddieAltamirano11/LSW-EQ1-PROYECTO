@@ -7,7 +7,7 @@ import config from '../src/config/config.js';
 import { alpacaDataClient } from '../src/config/broker.config.js';
 import {
   cancelBrokerOrder, createBrokerOrder, getBrokerAccount, getBrokerOrders, getBrokerPositions, getBrokerQuote,
-} from '../src/api/v1/services/broker.service.js';
+} from '../src/api/v2/services/broker.service.js';
 
 // Dobles de prueba sin red: axios para Alpaca y spawnSync para los puentes de Webull e IBKR.
 // Las posiciones de Webull siguen la forma de la muestra real del 2026-11-20 (docs/evidencias-pruebas-api).

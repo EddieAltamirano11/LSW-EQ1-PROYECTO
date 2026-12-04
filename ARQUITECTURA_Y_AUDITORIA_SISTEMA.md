@@ -57,7 +57,7 @@ El sistema opera bajo una arquitectura distribuida y desacoplada de alto rendimi
 
 1. **Backend en la Nube (Render Cloud):**
    - Servicio Node.js con Express hosteado en Render.
-   - Expone la API RESTful bajo `/api/v1`.
+   - Expone la API RESTful bajo `/api/v2`.
    - Incorpora el middleware de contexto para resolución de broker e infraestructura de datos.
    - Ejecuta puentes Python optimizados (`webull_desktop_bridge.py` e `ibkr_desktop_bridge.py`) mediante subprocesos nativos síncronos con tiempo de espera calibrado.
 
@@ -134,7 +134,7 @@ sequenceDiagram
     participant Broker as Broker Bursátil (IBKR / Webull / Alpaca)
     participant DB as Base de Datos (Supabase / MongoDB)
 
-    Cliente->>API: POST /api/v1/hedging/auto-collar (executeOrders: true)
+    Cliente->>API: POST /api/v2/hedging/auto-collar (executeOrders: true)
     Note over API: 1. Valuación cuantitativa Black-Scholes F0
     API->>Broker: Emitir Pata 1: Acciones (BUY)
     API->>Broker: Emitir Pata 2: Put Protector (BUY)
@@ -213,7 +213,7 @@ Al auditar este repositorio, verifique los siguientes puntos para constatar la a
    ```bash
    python LSW-EQ1-PROYECTO/scripts/test_render_unified.py
    ```
-   Comprobará las 14 pruebas en vivo contra `https://lsw-eq1-proyecto.onrender.com/api/v1` en los 3 brokers.
+   Comprobará las 14 pruebas en vivo contra `https://lsw-eq1-proyecto.onrender.com/api/v2` en los 3 brokers.
 
 2. **Inspección del Socket de Interactive Brokers:**
    Ejecute:

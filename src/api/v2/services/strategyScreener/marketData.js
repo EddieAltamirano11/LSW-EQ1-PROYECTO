@@ -3,7 +3,7 @@ import { DIAS_CONTEXTO_NOTICIAS, DIAS_PUNTAJE_NOTICIAS } from './newsEvents.js';
 import {
   FUENTE_ALPACA, FUENTE_WEBULL, consultarAlpaca, consultarVelas, consultarWebull, convertirHoraSesion, formatoFechaEste,
   obtenerCadenaOpciones, obtenerPrecioSubyacente, obtenerSesionBursatil,
-} from '../../../v1/services/cadenaOpciones.service.js';
+} from '../cadenaOpciones.service.js';
 
 // La sesión, el precio del subyacente y la cadena de opciones viven en el servicio compartido de v1.
 export { FUENTE_ALPACA, obtenerCadenaOpciones, obtenerPrecioSubyacente, obtenerSesionBursatil };

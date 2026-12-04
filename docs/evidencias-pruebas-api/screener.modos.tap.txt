@@ -1,0 +1,46 @@
+TAP version 13
+# ⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715
+# Subtest: valida los 3 modos y sus parámetros obligatorios
+ok 1 - valida los 3 modos y sus parámetros obligatorios
+  ---
+  duration_ms: 1.330036
+  ...
+# Subtest: el Protective Put elige el put líquido más cercano al 95 % y no declara techo de ganancia
+ok 2 - el Protective Put elige el put líquido más cercano al 95 % y no declara techo de ganancia
+  ---
+  duration_ms: 0.322816
+  ...
+# Subtest: el adaptador combina confluencia y métricas en un score acotado con nivel ALTA, MEDIA o BAJA
+ok 3 - el adaptador combina confluencia y métricas en un score acotado con nivel ALTA, MEDIA o BAJA
+  ---
+  duration_ms: 0.190629
+  ...
+# Subtest: FREE devuelve un ranking por cada estrategia del catálogo y la lista común de resultados
+ok 4 - FREE devuelve un ranking por cada estrategia del catálogo y la lista común de resultados
+  ---
+  duration_ms: 2.586221
+  ...
+# Subtest: BY_TICKER evalúa todas las estrategias para una sola empresa y respeta el veto de viabilidad
+ok 5 - BY_TICKER evalúa todas las estrategias para una sola empresa y respeta el veto de viabilidad
+  ---
+  duration_ms: 0.720199
+  ...
+# Subtest: BY_STRATEGY conserva el contrato vigente del Collar (candidates sin results)
+ok 6 - BY_STRATEGY conserva el contrato vigente del Collar (candidates sin results)
+  ---
+  duration_ms: 0.282348
+  ...
+# Subtest: Por estrategia conserva el top de Libre antes de aplicar el límite
+ok 7 - Por estrategia conserva el top de Libre antes de aplicar el límite
+  ---
+  duration_ms: 0.898877
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 231.889093

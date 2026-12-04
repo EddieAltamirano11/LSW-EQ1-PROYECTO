@@ -1,32 +1,165 @@
 TAP version 13
 # ⚠️  Node.js 20 and below are deprecated and will no longer be supported in future versions of @supabase/supabase-js. Please upgrade to Node.js 22 or later. For more information, visit: https://github.com/orgs/supabase/discussions/45715
-# Subtest: 001 combina temporalidades, requiere volumen en ruptura y expone la cobertura
-ok 1 - 001 combina temporalidades, requiere volumen en ruptura y expone la cobertura
+# [API Error Detail]: Error: La consulta requiere una sesión válida.
+#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:23:33
+#     at Layer.handle [as handle_request] (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/layer.js:95:5)
+#     at next (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:149:13)
+#     at Route.dispatch (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:119:3)
+#     at Layer.handle [as handle_request] (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/layer.js:95:5)
+#     at /home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:284:15
+#     at Function.process_params (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:346:12)
+#     at next (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:280:10)
+#     at Function.handle (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:175:3)
+#     at router (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:47:12) {
+#   data: null,
+#   isBoom: true,
+#   isServer: false,
+#   output: {
+#     statusCode: 401,
+#     payload: {
+#       statusCode: 401,
+#       error: 'Unauthorized',
+#       message: 'La consulta requiere una sesión válida.'
+#     },
+#     headers: {}
+#   }
+# }
+# [API Error Detail]: Error: Envía solo el alcance y los criterios del análisis.
+#     at validarEntradaAnalisisIA (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener/aiAnalysis.js:15:16)
+#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:24:36
+#     at Layer.handle [as handle_request] (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/layer.js:95:5)
+#     at next (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:149:13)
+#     at Route.dispatch (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:119:3)
+#     at Layer.handle [as handle_request] (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/layer.js:95:5)
+#     at /home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:284:15
+#     at Function.process_params (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:346:12)
+#     at next (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:280:10)
+#     at Function.handle (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:175:3) {
+#   data: null,
+#   isBoom: true,
+#   isServer: false,
+#   output: {
+#     statusCode: 400,
+#     payload: {
+#       statusCode: 400,
+#       error: 'Bad Request',
+#       message: 'Envía solo el alcance y los criterios del análisis.'
+#     },
+#     headers: {}
+#   }
+# }
+# [API Error Detail]: Error: El símbolo debe tener de 1 a 5 letras, con una clase opcional como BRK.B.
+#     at parseTechnicalSymbol (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener.service.js:230:50)
+#     at validarEntradaAnalisisIA (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener/aiAnalysis.js:28:36)
+#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:24:36
+#     at Layer.handle [as handle_request] (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/layer.js:95:5)
+#     at next (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:149:13)
+#     at Route.dispatch (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:119:3)
+#     at Layer.handle [as handle_request] (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/layer.js:95:5)
+#     at /home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:284:15
+#     at Function.process_params (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:346:12)
+#     at next (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/index.js:280:10) {
+#   data: null,
+#   isBoom: true,
+#   isServer: false,
+#   output: {
+#     statusCode: 400,
+#     payload: {
+#       statusCode: 400,
+#       error: 'Bad Request',
+#       message: 'El símbolo debe tener de 1 a 5 letras, con una clase opcional como BRK.B.'
+#     },
+#     headers: {}
+#   }
+# }
+# [API Error Detail]: Error: El análisis de IA no coincide con la evidencia disponible.
+#     at errorRespuestaInvalida (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener/aiAnalysis.js:142:45)
+#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener/aiAnalysis.js:160:68
+#     at Array.map (<anonymous>)
+#     at validarPuntos (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener/aiAnalysis.js:155:21)
+#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener/aiAnalysis.js:167:21
+#     at Array.map (<anonymous>)
+#     at validarRecomendaciones (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener/aiAnalysis.js:147:16)
+#     at analizar (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener/aiAnalysis.js:220:29)
+#     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+#     at async file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:24:22 {
+#   data: null,
+#   isBoom: true,
+#   isServer: true,
+#   output: {
+#     statusCode: 502,
+#     payload: {
+#       statusCode: 502,
+#       error: 'Bad Gateway',
+#       message: 'El análisis de IA no coincide con la evidencia disponible.'
+#     },
+#     headers: {}
+#   }
+# }
+# Subtest: Core de IA conserva el orden de sus sugerencias, los riesgos opcionales y el ranking cuantitativo
+ok 1 - Core de IA conserva el orden de sus sugerencias, los riesgos opcionales y el ranking cuantitativo
   ---
-  duration_ms: 3.814671
+  duration_ms: 53.856077
   ...
-# Subtest: 002 distingue los cuatro estados y 003 aplica confirmación y riesgo
-ok 2 - 002 distingue los cuatro estados y 003 aplica confirmación y riesgo
+# Subtest: cliente de OpenAI usa salida estructurada, maneja errores y limita las consultas
+ok 2 - cliente de OpenAI usa salida estructurada, maneja errores y limita las consultas
   ---
-  duration_ms: 3.61209
+  duration_ms: 2.216288
+  ...
+# (node:18668) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Gemini es el proveedor predeterminado y su cuota no activa llamadas a OpenAI
+ok 3 - Gemini es el proveedor predeterminado y su cuota no activa llamadas a OpenAI
+  ---
+  duration_ms: 1.098146
+  ...
+# Subtest: Gemini admite una sugerencia tardía y cancela al vencer el plazo de cada consulta
+ok 4 - Gemini admite una sugerencia tardía y cancela al vencer el plazo de cada consulta
+  ---
+  duration_ms: 1.147977
+  ...
+# Subtest: Gemini reintenta una vez el 503 de sugerencias con la misma solicitud y el mismo plazo
+ok 5 - Gemini reintenta una vez el 503 de sugerencias con la misma solicitud y el mismo plazo
+  ---
+  duration_ms: 2010.799317
+  ...
+# Subtest: 001 combina temporalidades, requiere volumen en ruptura y expone la cobertura
+ok 6 - 001 combina temporalidades, requiere volumen en ruptura y expone la cobertura
+  ---
+  duration_ms: 4.057178
+  ...
+# Subtest: 002 distingue los cuatro estados, fija el valor de Z por variante y 003 aplica confirmación y riesgo
+ok 7 - 002 distingue los cuatro estados, fija el valor de Z por variante y 003 aplica confirmación y riesgo
+  ---
+  duration_ms: 1.980432
   ...
 # Subtest: 004 valora ask y bid observados y rechaza un par sin liquidez o entregables compatibles
-ok 3 - 004 valora ask y bid observados y rechaza un par sin liquidez o entregables compatibles
+ok 8 - 004 valora ask y bid observados y rechaza un par sin liquidez o entregables compatibles
   ---
-  duration_ms: 0.493922
+  duration_ms: 0.177672
   ...
 # Subtest: 005 respeta el lado observado y 006 distingue ventanas vacías de fallas
-ok 4 - 005 respeta el lado observado y 006 distingue ventanas vacías de fallas
+ok 9 - 005 respeta el lado observado y 006 distingue ventanas vacías de fallas
   ---
-  duration_ms: 2.12783
+  duration_ms: 4.895172
+  ...
+# Subtest: 006 reconoce contratos, caídas de servicio y fallos atribuibles al activo
+ok 10 - 006 reconoce contratos, caídas de servicio y fallos atribuibles al activo
+  ---
+  duration_ms: 8.505492
+  ...
+# Subtest: 006 interpreta el cambio de precio objetivo con dirección explícita o dos importes
+ok 11 - 006 interpreta el cambio de precio objetivo con dirección explícita o dos importes
+  ---
+  duration_ms: 8.426787
   ...
 # Subtest: 007 combina pesos sin tratar 001 y 003 como confirmaciones independientes
-ok 5 - 007 combina pesos sin tratar 001 y 003 como confirmaciones independientes
+ok 12 - 007 combina pesos sin tratar 001 y 003 como confirmaciones independientes
   ---
-  duration_ms: 0.516435
+  duration_ms: 0.283076
   ...
 # [API Error Detail]: Error: La consulta requiere una sesión válida.
-#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:11:33
+#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:12:33
 #     at Layer.handle [as handle_request] (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/layer.js:95:5)
 #     at next (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:149:13)
 #     at Route.dispatch (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:119:3)
@@ -50,8 +183,8 @@ ok 5 - 007 combina pesos sin tratar 001 y 003 como confirmaciones independientes
 #   }
 # }
 # [API Error Detail]: Error: Selecciona cores distintos del conjunto 001, 002, 003, 005 y 006.
-#     at parseScreenerInput (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener.service.js:24:16)
-#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:12:32
+#     at parseScreenerInput (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener.service.js:33:16)
+#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:13:32
 #     at Layer.handle [as handle_request] (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/layer.js:95:5)
 #     at next (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:149:13)
 #     at Route.dispatch (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:119:3)
@@ -74,8 +207,8 @@ ok 5 - 007 combina pesos sin tratar 001 y 003 como confirmaciones independientes
 #   }
 # }
 # [API Error Detail]: Error: limit debe ser un entero entre 1 y 25.
-#     at parseScreenerInput (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener.service.js:26:71)
-#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:12:32
+#     at parseScreenerInput (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener.service.js:35:71)
+#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:13:32
 #     at Layer.handle [as handle_request] (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/layer.js:95:5)
 #     at next (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:149:13)
 #     at Route.dispatch (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:119:3)
@@ -98,9 +231,9 @@ ok 5 - 007 combina pesos sin tratar 001 y 003 como confirmaciones independientes
 #   }
 # }
 # [API Error Detail]: Error: Datos reales insuficientes. Sin estados financieros.
-#     at run (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener.service.js:153:18)
+#     at run (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener.service.js:199:18)
 #     at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
-#     at async file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:12:22 {
+#     at async file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:13:22 {
 #   data: null,
 #   isBoom: true,
 #   isServer: true,
@@ -115,13 +248,13 @@ ok 5 - 007 combina pesos sin tratar 001 y 003 como confirmaciones independientes
 #   }
 # }
 # Subtest: ruta autenticada entrega resultados completos y parciales, veta, valida y reporta 503
-ok 6 - ruta autenticada entrega resultados completos y parciales, veta, valida y reporta 503
+ok 13 - ruta autenticada entrega resultados completos y parciales, veta, valida y reporta 503
   ---
-  duration_ms: 51.371758
+  duration_ms: 36.629363
   ...
 # [API Error Detail]: Error: limit debe ser un entero entre 1 y 25.
-#     at parseScreenerInput (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener.service.js:26:71)
-#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:12:32
+#     at parseScreenerInput (file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/services/strategyScreener.service.js:35:71)
+#     at file:///home/ealtamiranop/Github/LSW-EQ1-PROYECTO/src/api/v2/routes/strategyScreener.routes.js:13:32
 #     at Layer.handle [as handle_request] (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/layer.js:95:5)
 #     at next (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:149:13)
 #     at Route.dispatch (/home/ealtamiranop/Github/LSW-EQ1-PROYECTO/node_modules/express/lib/router/route.js:119:3)
@@ -143,38 +276,38 @@ ok 6 - ruta autenticada entrega resultados completos y parciales, veta, valida y
 #     headers: {}
 #   }
 # }
-# POST /api/v2/strategy-screener/run 400 1.181 ms - 196
+# POST /api/v2/strategy-screener/run 400 1.214 ms - 196
 # Subtest: la ruta pública del escáner valida el cuerpo original antes de inyectar contextos heredados
-ok 7 - la ruta pública del escáner valida el cuerpo original antes de inyectar contextos heredados
+ok 14 - la ruta pública del escáner valida el cuerpo original antes de inyectar contextos heredados
   ---
-  duration_ms: 33.656379
+  duration_ms: 35.917127
   ...
 # Subtest: cada core informa su participación: confluencia con peso efectivo, filtro, dependencia, síntesis o no calculado
-ok 8 - cada core informa su participación: confluencia con peso efectivo, filtro, dependencia, síntesis o no calculado
+ok 15 - cada core informa su participación: confluencia con peso efectivo, filtro, dependencia, síntesis o no calculado
   ---
-  duration_ms: 2.409361
+  duration_ms: 1.901024
   ...
 # Subtest: cada empresa excluida informa su tipo de exclusión: veto, sin collar o datos insuficientes
-ok 9 - cada empresa excluida informa su tipo de exclusión: veto, sin collar o datos insuficientes
+ok 16 - cada empresa excluida informa su tipo de exclusión: veto, sin collar o datos insuficientes
   ---
-  duration_ms: 1.79514
+  duration_ms: 1.197337
   ...
 # Subtest: sin fecha de earnings la empresa conserva su posición con riesgo UNVERIFIED y el 003 se abstiene
-ok 10 - sin fecha de earnings la empresa conserva su posición con riesgo UNVERIFIED y el 003 se abstiene
+ok 17 - sin fecha de earnings la empresa conserva su posición con riesgo UNVERIFIED y el 003 se abstiene
   ---
-  duration_ms: 1.558046
+  duration_ms: 1.130285
   ...
 # Subtest: el calendario de resultados no inventa fechas cuando Webull no entrega una
-ok 11 - el calendario de resultados no inventa fechas cuando Webull no entrega una
+ok 18 - el calendario de resultados no inventa fechas cuando Webull no entrega una
   ---
-  duration_ms: 3.973822
+  duration_ms: 1.01671
   ...
-1..11
-# tests 11
+1..18
+# tests 18
 # suites 0
-# pass 11
+# pass 18
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 369.157072
+# duration_ms 2453.81607

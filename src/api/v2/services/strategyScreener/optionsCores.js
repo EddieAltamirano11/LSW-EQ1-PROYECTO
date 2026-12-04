@@ -1,6 +1,6 @@
 import { available, iso, observation, partial, time, unavailable } from './observations.js';
 import { clamp, round } from './technicalCore.js';
-import { elegirCollar, spreadRelativo as spread } from '../../../v1/services/cadenaOpciones.service.js';
+import { elegirCollar, spreadRelativo as spread } from '../cadenaOpciones.service.js';
 
 // La regla de liquidez y de selección del collar vive en el servicio compartido: el Auto-Collar usa exactamente la misma.
 

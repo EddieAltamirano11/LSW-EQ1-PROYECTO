@@ -14,7 +14,7 @@ def clean_url_string(u):
     # Reemplazar cualquier variante previa de localhost o cloudflare por la URL viva de Render
     u = re.sub(r"https?://[a-zA-Z0-9\-\.]+\.trycloudflare\.com", TUNNEL_URL, u)
     u = re.sub(r"http://localhost:\d+", TUNNEL_URL, u)
-    u = u.replace("{{baseUrl}}", f"{TUNNEL_URL}/api/v1")
+    u = u.replace("{{baseUrl}}", f"{TUNNEL_URL}/api/v2")
     u = u.replace("{{symbol}}", "NVDA")
     u = u.replace("{{symbolAlpaca}}", "AAPL")
     u = u.replace("{{expiration}}", "2026-12-18")
@@ -251,7 +251,7 @@ def agregarConsultaScreener(coleccion):
     claves = {variable["key"] for variable in variables}
     base = next(variable["value"] for variable in variables if variable["key"] == "baseUrl")
     if "baseUrlScreener" not in claves:
-        variables.append({"key": "baseUrlScreener", "value": base.removesuffix("/api/v1") + "/api/v2", "type": "string"})
+        variables.append({"key": "baseUrlScreener", "value": base.removesuffix("/api/v2") + "/api/v2", "type": "string"})
     if "tokenScreener" not in claves:
         variables.append({"key": "tokenScreener", "value": "", "type": "string"})
 
@@ -327,7 +327,7 @@ def build_complete_collection():
         "variable": [
             {
                 "key": "baseUrl",
-                "value": "https://lsw-eq1-proyecto.onrender.com/api/v1",
+                "value": "https://lsw-eq1-proyecto.onrender.com/api/v2",
                 "type": "string",
                 "description": "URL base pública alojada 24/7 en Render Cloud"
             },

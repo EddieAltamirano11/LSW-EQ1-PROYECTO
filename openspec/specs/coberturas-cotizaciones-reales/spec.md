@@ -9,8 +9,8 @@ Estructurar, previsualizar y emitir Auto-Collar y Protective Put con contratos l
 
 Estos flujos SHALL usar únicamente contratos listados del subyacente con cotizaciones observadas:
 
-- `GET /api/v1/broker/options-chain/:symbol`;
-- `GET /api/v1/hedging/recommend-option/:symbol[/:type]` y su alias `recommend-collar`;
+- `GET /api/v2/broker/options-chain/:symbol`;
+- `GET /api/v2/hedging/recommend-option/:symbol[/:type]` y su alias `recommend-collar`;
 - Auto-Collar y Protective Put.
 
 Cada contrato SHALL incluir símbolo OCC, tipo, strike, vencimiento, multiplicador, `bid`, `ask`, volumen, interés abierto, instante de la cotización, retraso conocido y fuente.
@@ -29,7 +29,7 @@ Cada contrato SHALL incluir símbolo OCC, tipo, strike, vencimiento, multiplicad
 
 ### Requirement: Vista previa de la cobertura sin emitir órdenes
 
-`POST /api/v1/hedging/auto-collar` con `executeOrders: false` y `GET /api/v1/hedging/recommend-option/:symbol/PUT` SHALL devolver:
+`POST /api/v2/hedging/auto-collar` con `executeOrders: false` y `GET /api/v2/hedging/recommend-option/:symbol/PUT` SHALL devolver:
 
 - los contratos que se usarían;
 - sus cotizaciones con instante y fuente;
@@ -150,7 +150,7 @@ Para cada pata, las estrategias guardadas SHALL registrar:
 - símbolo OCC, strike, vencimiento, cantidad y precio enviados;
 - identificador de orden, estado reportado y cantidad ejecutada.
 
-El símbolo OCC SHALL construirse con el vencimiento real del contrato. `POST /api/v1/hedging/collar-spread` SHALL exigir de forma explícita las primas de ambas patas y SHALL NOT asignar primas predeterminadas.
+El símbolo OCC SHALL construirse con el vencimiento real del contrato. `POST /api/v2/hedging/collar-spread` SHALL exigir de forma explícita las primas de ambas patas y SHALL NOT asignar primas predeterminadas.
 
 #### Scenario: Guardar un Protective Put ejecutado
 - **WHEN** se ejecuta un Protective Put con un Put que vence el 2026-12-18

@@ -176,6 +176,24 @@ def cmd_positions(args):
     print(json.dumps({'success': False, 'error': f'No se pudo conectar con Interactive Brokers TWS en {TWS_HOST}:{TWS_PORT}'}))
 
 
+def cantidades_de_orden(trade):
+    """Cantidades informadas por TWS. En una orden ya completada TWS deja totalQuantity, filled y avgFillPrice en 0
+    y conserva lo ejecutado en order.filledQuantity y en las ejecuciones (fills): se usan esas fuentes y, si ninguna
+    informa el dato, se devuelve None en lugar de un cero supuesto."""
+    orden, estado = trade.order, trade.orderStatus
+    ejecuciones = [f.execution for f in (trade.fills or []) if f.execution]
+    acciones_ejecutadas = sum(e.shares for e in ejecuciones)
+    llenas = next((v for v in (estado.filled if estado else None, getattr(orden, 'filledQuantity', None), acciones_ejecutadas)
+                   if numero_observado(v)), None)
+    llenas = float(llenas) if llenas else (0.0 if estado and estado.status and estado.status.lower() in ('submitted', 'presubmitted') else None)
+    total = numero_observado(orden.totalQuantity) or ((llenas or 0) + (numero_observado(estado.remaining) or 0) if estado else None) or None
+    promedio = numero_observado(estado.avgFillPrice) if estado else None
+    if not promedio and acciones_ejecutadas:
+        promedio = round(sum(e.shares * e.price for e in ejecuciones) / acciones_ejecutadas, 6)
+    restante = estado.remaining if estado and numero_observado(orden.totalQuantity) else (0.0 if total and llenas == total else None)
+    return {'qty': total, 'filled': llenas, 'remaining': restante, 'avgFillPrice': promedio or None}
+
+
 def cmd_orders(args):
     ib = get_ib_connection()
     orders = []
@@ -199,13 +217,10 @@ def cmd_orders(args):
                     'symbol': t.contract.symbol,
                     'secType': t.contract.secType,
                     'action': t.order.action,
-                    'qty': float(t.order.totalQuantity),
                     'orderType': t.order.orderType,
                     'limitPrice': float(t.order.lmtPrice) if t.order.lmtPrice else None,
-                    'status': t.orderStatus.status.lower() if t.orderStatus else 'submitted',
-                    'filled': float(t.orderStatus.filled) if t.orderStatus else 0.0,
-                    'remaining': float(t.orderStatus.remaining) if t.orderStatus else float(t.order.totalQuantity),
-                    'avgFillPrice': float(t.orderStatus.avgFillPrice) if t.orderStatus else 0.0
+                    'status': t.orderStatus.status.lower() if t.orderStatus and t.orderStatus.status else None,
+                    **cantidades_de_orden(t),
                 })
             ib.disconnect()
             print(json.dumps({'success': True, 'orders': orders, 'mode': 'LIVE_TWS_SOCKET'}))
