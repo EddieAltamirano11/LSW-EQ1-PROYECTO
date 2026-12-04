@@ -157,9 +157,9 @@ curl.exe -I http://localhost:3050/dashboard/manifest.webmanifest
 ## Mejora de Black-Scholes con OpenSpec
 
 La validación de `POST /api/v2/quant/black-scholes` se desarrolla mediante el cambio
-OpenSpec `validar-entrada-black-scholes`. La [evidencia SDD](docs/EVIDENCIA_SDD_BLACK_SCHOLES.md)
-reúne los artefactos, la comparación antes/después, la atribución del trabajo
-asistido por IA y los comandos de verificación. La optimización manual se registra
+OpenSpec [`validar-entrada-black-scholes`](openspec/changes/validar-entrada-black-scholes/), que
+reúne la propuesta, el diseño, las especificaciones y las tareas con sus comandos
+de verificación. La optimización manual se registra
 por separado cuando el equipo la realice y pueda acreditarla.
 
 ### Programar un autocollar Webull desde la PWA

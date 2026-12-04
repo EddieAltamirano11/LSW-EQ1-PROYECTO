@@ -2,8 +2,8 @@
 /.agents export-ignore
 /.claude export-ignore
 /FE_DE_ERRATAS.md export-ignore
-/docs/GUIA_DEFENSA_TADEO_LEGS_METRICS_PAYOFF.md export-ignore
-/docs/GUIA_DEFENSA_TADEO_LEGS_METRICS_PAYOFF.pdf export-ignore
+/docs export-ignore
+/ARQUITECTURA_Y_AUDITORIA_SISTEMA.md export-ignore
 /public/login/coins.png export-ignore
 /public/login/coins-table.png export-ignore
 /public/login/coins-table-front.png export-ignore
